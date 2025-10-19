@@ -149,6 +149,7 @@ def create_notification_bulk(recipients, title, message, link_url="", triggered_
 
 from datetime import datetime
 def get_timestamp_value(doc):
+
     """Extract a comparable timestamp value from a document"""
     data = doc.to_dict()
     updated_at = data.get('updated_at')
@@ -170,3 +171,58 @@ def get_timestamp_value(doc):
     
     # Default fallback
     return 0
+
+# helper function to sync vessel data to Firestore
+from accounts.firebase import firestore_client
+from google.cloud.firestore import SERVER_TIMESTAMP
+
+def sync_vessel_add(vessel_obj):
+  # collections = firestore_client.collections()
+  # print("🔍 Existing collections:", [c.id for c in collections])
+  """Add vessel to Firestore"""
+  doc_data = {
+    "vessel_id": str(vessel_obj.vessel_id),
+    "name": vessel_obj.name,
+    "imo": vessel_obj.imo,
+    "vessel_type": vessel_obj.vessel_type,
+    "status": vessel_obj.status,
+    "capacity": vessel_obj.capacity,
+    "created_at": SERVER_TIMESTAMP,
+    "updated_at": SERVER_TIMESTAMP,
+    "created_by_uid": vessel_obj.created_by.firebase_uid,
+  }
+
+  # Use vessel_id as document ID
+  firestore_client.collection("Vessels").document(str(vessel_obj.vessel_id)).set(doc_data)
+  print(f"Vessel '{vessel_obj.name}' added to Firestore with ID {vessel_obj.vessel_id}.")
+
+def sync_update_vessel(vessel_obj):
+  """Update vessel in Firestore"""
+  doc_ref = firestore_client.collection("Vessels").document(str(vessel_obj.vessel_id))
+    
+  # Check if document exists
+  if not doc_ref.get().exists:
+    print(f"Vessel ID {vessel_obj.vessel_id} not found in Firestore.")
+    return
+
+  doc_ref.update({
+    "name": vessel_obj.name,
+    "imo": vessel_obj.imo,
+    "vessel_type": vessel_obj.vessel_type,
+    "status": vessel_obj.status,
+    "capacity": vessel_obj.capacity,
+    "updated_at": SERVER_TIMESTAMP,  # ← Changed
+  })
+  print(f"Vessel '{vessel_obj.name}' updated in Firestore.")
+
+def sync_delete_vessel(vessel_id):
+  """Delete vessel from Firestore"""
+  doc_ref = firestore_client.collection("Vessels").document(str(vessel_id))
+  
+  # Check if document exists
+  if not doc_ref.get().exists:
+    print(f"Vessel ID {vessel_id} not found in Firestore.")
+    return
+
+  doc_ref.delete()
+  print(f"Vessel ID {vessel_id} deleted from Firestore.")

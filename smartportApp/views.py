@@ -656,6 +656,7 @@ def get_port_options(request):
   except Exception as e:
     return JsonResponse({"error": str(e)}, status=500)
 
+from smartportApp.utils.utils import sync_vessel_add, sync_update_vessel, sync_delete_vessel
 
 # API ENDPOINT FOR UPDATING THE VESSELS TABLE IN THE ALL VESSELS
 @csrf_exempt
@@ -678,6 +679,9 @@ def update_vessel_status(request):
     
     vessel.status = new_status
     vessel.save()
+
+    # sync to firestore
+    sync_update_vessel(vessel)
 
     # log to the activity log
     user_profile = getattr(request.user,'userprofile', None);
@@ -721,6 +725,9 @@ def update_vessel_name(request):
     vessel.name = new_name
     vessel.save()
 
+    # sync to firestore
+    sync_update_vessel(vessel)
+
     # log to the activity log
     user_profile = getattr(request.user, "userprofile", None)
     if not user_profile:
@@ -755,7 +762,11 @@ def delete_vessel(request):
     if not vessel:
       return JsonResponse({"success": False, "message": "Vessel not found."}, status=404)
 
+    vessel_id = vessel.vessel_id 
+
     vessel.delete()
+    # sync to firestore
+    sync_delete_vessel(vessel_id)
     return JsonResponse({"success": True})
 
   except Exception as e:
@@ -801,7 +812,8 @@ def add_vessel(request):
       capacity=capacity,
       created_by=user
     )
-    print("USER IN ADD VESSEL: ", user)
+    # sync to firestore
+    sync_vessel_add(vessel)
     
     log_vessel_activity(
       vessel=vessel,
