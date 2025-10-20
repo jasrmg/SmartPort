@@ -18,7 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentPage = parseInt(paginationContainer.dataset.currentPage);
   let currentSubmanifestId = null; // Track current submanifest
 
-  // Add this function after the variable declarations
   const showLoadingState = () => {
     const cardsContainer = document.querySelector(
       ".submanifest-cards-container"
@@ -260,6 +259,8 @@ document.addEventListener("DOMContentLoaded", () => {
         numberDisplay.textContent = submanifestNumber;
         cardsContainer.style.display = "none";
         cargoContainer.style.display = "grid";
+
+        toggleHeaderDisplay(false);
       });
     });
   };
@@ -269,6 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const response = await fetch(`/get-delivery-status/${cargoId}/`);
       const data = await response.json();
+      console.log(data);
       return data.status || "Pending";
     } catch (error) {
       console.error("Failed to fetch delivery status:", error);
@@ -287,11 +289,14 @@ document.addEventListener("DOMContentLoaded", () => {
       case "delivered":
         statusElement.classList.add("delivered");
         break;
+      case "delayed":
+        statusElement.classList.add("delayed");
+        break;
+      case "cancelled":
+        statusElement.classList.add("cancelled");
+        break;
       case "pending":
         statusElement.classList.add("pending");
-        break;
-      case "in transit":
-        statusElement.classList.add("in-transit");
         break;
       default:
         statusElement.classList.add("pending");
@@ -402,6 +407,8 @@ document.addEventListener("DOMContentLoaded", () => {
       cargoContainer.style.display = "none";
       currentSubmanifestId = null; // Clear current ID
       updateEditButton();
+
+      toggleHeaderDisplay(true);
     });
   }
 
@@ -512,5 +519,7 @@ document.addEventListener("DOMContentLoaded", () => {
     numberDisplay.textContent = submanifestNumber;
     cardsContainer.style.display = "none";
     cargoContainer.style.display = "grid";
+
+    toggleHeaderDisplay(false);
   });
 });

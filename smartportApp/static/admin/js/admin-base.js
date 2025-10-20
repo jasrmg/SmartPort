@@ -1,10 +1,22 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const showToast = (msg, isError = false) => {
+  const showToast = (msg, isError = false, duration = 2500) => {
     const toast = document.createElement("div");
     toast.className = `custom-toast ${isError ? "error" : ""}`;
     toast.textContent = msg;
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 3000);
+
+    let container = document.getElementById("toast-container");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toast-container";
+      document.body.appendChild(container);
+    }
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add("fade-out");
+      toast.addEventListener("transitionend", () => toast.remove());
+    }, duration);
   };
 
   const hideLoader = () => {
@@ -417,9 +429,6 @@ document.addEventListener("DOMContentLoaded", () => {
           spinner.style.display = "none";
           btnText.textContent = "Update";
         } else {
-          // Success handling
-          showEditProfileSuccess();
-
           // Show toast notification
           showToast("Profile updated successfully!");
 
@@ -429,10 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         }
         // Auto-close modal after 2 seconds
-        setTimeout(() => {
-          editProfileModal.style.display = "none";
-          resetEditProfileModal();
-        }, 2000);
+        editProfileModal.style.display = "none";
 
         spinner.style.display = "none";
         btnText.textContent = "Update";
@@ -694,23 +700,6 @@ const clearEditProfileModal = () => {
   statusBox.classList.remove("success", "error", "warning");
   statusIcon.className = "fas";
   statusMsg.textContent = "";
-};
-
-const showEditProfileSuccess = () => {
-  // Show success message
-  showProfileUpdateStatus("Profile updated successfully!", "success");
-
-  // Hide original buttons and show close button
-  const orig = document.getElementById("editProfileOriginalButtons");
-  orig.style.display = "none";
-  console.log(orig);
-  const n = document.getElementById("editProfileSuccessButtons");
-  n.style.display = "block";
-  console.log(n);
-
-  // Add success class to close button
-  const closeBtn = document.getElementById("editProfileCloseSuccessBtn");
-  closeBtn.classList.add("success-close");
 };
 
 // Helper function to reset modal to original state

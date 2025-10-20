@@ -12,6 +12,9 @@ const deleteVesselCloseBtn = document.getElementById("deleteVesselCloseBtn");
 const deleteVesselCancelBtn = document.getElementById("cancelDeleteBtn");
 const deleteVesselConfirmBtn = document.getElementById("confirmDeleteBtn");
 
+let selectedCell = null;
+let originalValue = "";
+
 const showToast = (msg, isError = false, duration = 2500) => {
   const toast = document.createElement("div");
   toast.className = `custom-toast ${isError ? "error" : ""}`;
@@ -118,6 +121,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!newName || newName === originalName) return;
 
+    // ADD SPINNER LOGIC
+    const submitBtn = updateEditVesselBtn;
+    const btnText = submitBtn.querySelector(".btn-text");
+    const spinner = submitBtn.querySelector(".spinner");
+
+    submitBtn.disabled = true;
+    btnText.textContent = "Updating";
+    spinner.style.display = "inline-block";
+
     try {
       const response = await fetch("/api/vessels/update-name/", {
         method: "POST",
@@ -134,9 +146,14 @@ document.addEventListener("DOMContentLoaded", function () {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        alert(
-          "Failed to update vessel name: " + (data.message || "Unknown error")
+        showToast(
+          "Failed to update vessel name: " + (data.message || "Unknown error"),
+          true
         );
+        // RESET BUTTON
+        btnText.textContent = "Update";
+        spinner.style.display = "none";
+        submitBtn.disabled = false;
         return;
       }
 
@@ -150,10 +167,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (editBtn) editBtn.setAttribute("data-name", newName);
 
       // SUCCESS MESSAGE
-      statusText.textContent = "Vessel name updated successfully!";
-      statusBox.classList.remove("error");
-      statusBox.classList.add("success");
-      statusBox.style.display = "flex";
+      showToast("Vessel name updated successfully!");
 
       setTimeout(() => {
         statusBox.style.display = "none";
@@ -162,14 +176,16 @@ document.addEventListener("DOMContentLoaded", function () {
         originalName = newName;
 
         editVesselForm.reset();
+        btnText.textContent = "Update";
+        spinner.style.display = "none";
         updateEditVesselBtn.disabled = true;
-      }, 1500);
+      }, 500);
     } catch (err) {
       // ERROR MESSAGE
-      statusText.textContent = "Error updating vessel!";
-      statusBox.classList.remove("success");
-      statusBox.classList.add("error");
-      statusBox.style.display = "flex";
+      showToast("Error updating vessel!");
+      btnText.textContent = "Update";
+      spinner.style.display = "none";
+      submitBtn.disabled = false;
     }
   });
 
@@ -236,10 +252,22 @@ document.addEventListener("DOMContentLoaded", function () {
     const statusBox = deleteVesselModal.querySelector(".status-message");
     const statusText = statusBox.querySelector(".status-message-text");
 
+    // ADD SPINNER LOGIC
+    const btnText = deleteVesselConfirmBtn.querySelector(".btn-text");
+    const spinner = deleteVesselConfirmBtn.querySelector(".spinner");
+
+    deleteVesselConfirmBtn.disabled = true;
+    btnText.textContent = "Deleting";
+    spinner.style.display = "inline-block";
+
     if (!targetIMO) {
       statusText.textContent = "Unable to find vessel IMO!";
       statusBox.classList.add("error");
       statusBox.style.display = "flex";
+
+      btnText.textContent = "Delete";
+      spinner.style.display = "none";
+      deleteVesselConfirmBtn.disabled = false;
       return;
     }
 
@@ -255,12 +283,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
       const data = await response.json();
 
-      if (!response.ok || !data.success) {
-        statusText.textContent = "Failed to delete vessel!";
-        statusBox.classList.add("error");
-        statusBox.style.display = "flex";
-        return;
-      }
+      // Wait 500ms before completing
+      await new Promise((resolve) => setTimeout(resolve, 500));
 
       // Successfully deleted — remove row from DOM
       targetRowToDelete.remove();
@@ -269,8 +293,11 @@ document.addEventListener("DOMContentLoaded", function () {
         window.vesselSearch.refreshOriginalData();
       }
 
-      // CHECK IF TABLE IS NOW EMPTY
-      const remainingRows = tableBody.querySelectorAll("tr");
+      // CHECK IF TABLE IS NOW EMPTY (exclude the search loader row)
+      const remainingRows = Array.from(tableBody.querySelectorAll("tr")).filter(
+        (row) => row.id !== "searchLoaderRow" && row.style.display !== "none"
+      );
+
       if (remainingRows.length === 0) {
         const emptyRow = document.createElement("tr");
         emptyRow.innerHTML = `
@@ -282,22 +309,21 @@ document.addEventListener("DOMContentLoaded", function () {
         tableBody.appendChild(emptyRow);
       }
 
-      // SUCCESS MESSAGE
-      statusText.textContent = "Vessel deleted successfully!";
-      statusBox.classList.remove("error");
-      statusBox.classList.add("success");
-      statusBox.style.display = "flex";
+      closeVesselDeleteModal();
+      showToast("Vessel deleted successfully!");
 
-      setTimeout(() => {
-        statusBox.style.display = "none";
-        closeVesselDeleteModal();
-      }, 1500);
+      // RESET BUTTON
+      btnText.textContent = "Delete";
+      spinner.style.display = "none";
+      deleteVesselConfirmBtn.disabled = false;
     } catch (err) {
       // ERROR MESSAGE
-      statusText.textContent = "An error occurred while deleting the vessel.";
-      statusBox.classList.remove("success");
-      statusBox.classList.add("error");
-      statusBox.style.display = "flex";
+      closeVesselDeleteModal();
+      showToast("An error occured while deleting the vessel.", true);
+      // RESET BUTTON
+      btnText.textContent = "Delete";
+      spinner.style.display = "none";
+      deleteVesselConfirmBtn.disabled = false;
     }
   });
 
@@ -354,7 +380,8 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       // SHOW ADD VESSEL STATUS:
-      showVesselStatus("Vessel Creation Successful", true, addVesselModal);
+      closeAddVesselModal();
+      showToast("Vessel created successfully");
 
       // INSERT INTO TABLE
       const vessel = data.vessel;
@@ -372,9 +399,14 @@ document.addEventListener("DOMContentLoaded", function () {
       const tableBody = document.querySelector(".vessels-table tbody");
 
       // If "No vessels found..." row exists, remove it
-      const emptyRow = tableBody.querySelector("td[colspan]");
-      if (emptyRow) {
-        emptyRow.parentElement.remove();
+      const emptyMessageRow = Array.from(tableBody.querySelectorAll("tr")).find(
+        (row) =>
+          row.id !== "searchLoaderRow" &&
+          row.textContent.includes("No vessels found")
+      );
+
+      if (emptyMessageRow) {
+        emptyMessageRow.remove();
       }
 
       const row = document.createElement("tr");
@@ -428,6 +460,15 @@ document.addEventListener("DOMContentLoaded", function () {
   const closeAddVesselModal = () => {
     addVesselModal.style.display = "none";
     addVesselModal.querySelector(".status-message").style.display = "none";
+
+    // Clear the form
+    addVesselForm.reset();
+
+    // Remove validation classes if any
+    const formFields = addVesselForm.querySelectorAll("input, select");
+    formFields.forEach((field) => {
+      field.classList.remove("valid", "invalid");
+    });
   };
   btnToCloseAddVesselModal.forEach((btn) => {
     btn.addEventListener("click", () => closeAddVesselModal());
@@ -439,9 +480,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
   // ------------------ STATUS UPDATE WHEN CLICKED ------------------
-
-  let selectedCell = null;
-  let originalValue = "";
 
   const confirmModal = document.getElementById("confirmStatusChangeModal");
 
@@ -491,6 +529,16 @@ const confirmStatusChange = () => {
   const row = selectedCell.closest("tr");
   const imo = row.querySelector(".btn-icon.edit").dataset.imo;
 
+  // ADD SPINNER LOGIC
+  const confirmModal = document.getElementById("confirmStatusChangeModal");
+  const confirmBtn = confirmModal.querySelector(".btn-update");
+  const btnText = confirmBtn.querySelector(".btn-text");
+  const spinner = confirmBtn.querySelector(".spinner");
+
+  confirmBtn.disabled = true;
+  btnText.textContent = "Confirm";
+  spinner.style.display = "inline-block";
+
   fetch("/update-vessel-status/", {
     method: "POST",
     headers: {
@@ -500,6 +548,13 @@ const confirmStatusChange = () => {
     body: JSON.stringify({ imo, status: newValue }),
   })
     .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+    .then(({ ok, data }) => {
+      // Wait 500ms before completing
+      return new Promise((resolve) => setTimeout(resolve, 500)).then(() => ({
+        ok,
+        data,
+      }));
+    })
     .then(({ ok, data }) => {
       if (ok && data.success) {
         selectedCell.innerHTML = `
@@ -523,6 +578,10 @@ const confirmStatusChange = () => {
       cancelStatusChange();
     })
     .finally(() => {
+      // RESET BUTTON
+      btnText.textContent = "Confirm";
+      spinner.style.display = "none";
+      confirmBtn.disabled = false;
       closeConfirmModal();
     });
 };
@@ -607,7 +666,8 @@ const validateVesselInputs = () => {
   // Vessel name
   if (!name) {
     nameInput.classList.add("invalid");
-    showVesselStatus("Vessel name is required.", false, addVesselModal);
+    showToast("Vessel name is required.", true);
+    // showVesselStatus(false, addVesselModal);
     return false;
   }
 
@@ -626,25 +686,28 @@ const validateVesselInputs = () => {
   // IMO number format: IMO1234567
   if (!/^IMO\d{7}$/.test(imo)) {
     imoInput.classList.add("invalid");
-    showVesselStatus("IMO must only have 7 digits.", false, addVesselModal);
+    showToast("IMO must only have 7 digits.", true);
+    // showVesselStatus(false, addVesselModal);
     return false;
   }
 
   // Vessel type
   if (!vessel_type) {
     typeInput.classList.add("invalid");
-    showVesselStatus("Please select a vessel type.", false, addVesselModal);
+    showToast("Please select a vessel type.", true);
+    // showVesselStatus(false, addVesselModal);
     return false;
   }
 
   // Capacity
   if (isNaN(capacity) || capacity <= 0) {
     capacityInput.classList.add("invalid");
-    showVesselStatus(
-      "Capacity must be a positive number.",
-      false,
-      addVesselModal
-    );
+    showToast("Capacity must be a positive number.", true);
+    // showVesselStatus(
+    //   "Capacity must be a positive number.",
+    //   false,
+    //   addVesselModal
+    // );
     return false;
   }
 
@@ -654,23 +717,6 @@ const validateVesselInputs = () => {
     vessel_type,
     capacity,
   };
-};
-
-const showVesselStatus = (message, isSuccess = true, modal) => {
-  const statusBox = modal.querySelector(".status-message");
-  const statusText = modal.querySelector(".status-message-text");
-
-  // RESET PREVIOUS STYLES
-  statusBox.classList.remove("error", "success");
-
-  // APPLY NEW STYLES
-  statusBox.classList.add(isSuccess ? "success" : "error");
-
-  // SET MESSAGE TEXT
-  statusText.textContent = message;
-
-  // SHOW THE DIV
-  statusBox.style.display = "flex";
 };
 
 // SORTING FUNCTION

@@ -1,4 +1,38 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const showToast = (msg, isError = false, duration = 2500) => {
+    const toast = document.createElement("div");
+    toast.className = `custom-toast ${isError ? "error" : ""}`;
+    toast.textContent = msg;
+
+    let container = document.getElementById("toast-container");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toast-container";
+      document.body.appendChild(container);
+    }
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add("fade-out");
+      toast.addEventListener("transitionend", () => toast.remove());
+    }, duration);
+  };
+  // Add validation listeners for password form
+  const oldPasswordInput = document.getElementById("oldPassword");
+  const newPasswordInput = document.getElementById("newPassword");
+  const confirmPasswordInput = document.getElementById("confirmPassword");
+  const changePasswordBtn = document.getElementById("changepassword-btn");
+
+  // Set initial disabled state
+  changePasswordBtn.disabled = true;
+
+  // Add input listeners
+  [oldPasswordInput, newPasswordInput, confirmPasswordInput].forEach(
+    (input) => {
+      input.addEventListener("input", validatePasswordForm);
+    }
+  );
   /* NAA SA ADMIN BASE ANG PAG HANDLE SA MODALS */
   document
     .getElementById("changepassword-btn")
@@ -17,13 +51,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // validation:
       if (newPassword !== confirmPassword) {
-        return showResetStatus("Passwords do not match!", "error");
+        return showToast("Passwords do not match!", true);
       }
       if (newPassword.length < 8) {
-        return showResetStatus(
-          "New password must be at least 8 characters!",
-          "error"
-        );
+        return showToast("New password must be at least 8 characters!", true);
       }
 
       //show spinner:
@@ -32,7 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       firebase.auth().onAuthStateChanged(async function (user) {
         if (!user) {
-          showResetStatus("No user signed in.", "error");
+          showToast("No user signed in.", true);
           spinner.style.display = "none";
           btnText.textContent = "Update";
           return;
@@ -62,14 +93,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
           const result = await response.json();
           if (!response.ok)
-            showResetStatus(result.error || "Password update failed", "error");
+            showToast(result.error || "Password update failed", true);
 
-          showResetStatus("Password successfully changed!", "success");
+          showToast("Password successfully changed!");
 
           document.getElementById("changePasswordForm").reset();
+          document.getElementById("changePasswordModal").style.display = "none";
+          document.getElementById("changePasswordForm").reset();
+          document.getElementById("changepassword-btn").disabled = true;
         } catch (error) {
           if (error.code === "auth/invalid-credential") {
-            showResetStatus("Old password is incorrect.", "error");
+            showToast("Old password is incorrect.", true);
           }
         } finally {
           spinner.style.display = "none";
@@ -80,23 +114,20 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // OUTSIDE DOM
-const showResetStatus = (message, type = "error") => {
-  const resetStatus = document.getElementById("changepassword-status");
-  const resetStatusIcon = document.getElementById("changepassword-status-icon");
-  const resetStatusMessage = document.getElementById(
-    "changepassword-status-msg"
-  );
 
-  resetStatus.style.display = "flex";
-  resetStatus.classList.remove("success", "error");
-  resetStatus.classList.add(type);
+const validatePasswordForm = () => {
+  const oldPassword = document.getElementById("oldPassword").value.trim();
+  const newPassword = document.getElementById("newPassword").value.trim();
+  const confirmPassword = document
+    .getElementById("confirmPassword")
+    .value.trim();
+  const updateBtn = document.getElementById("changepassword-btn");
 
-  resetStatusIcon.className =
-    type === "success" ? "fas fa-check-circle" : "fas fa-exclamation-circle";
+  const isValid = oldPassword && newPassword && confirmPassword;
+  updateBtn.disabled = !isValid;
 
-  resetStatusMessage.textContent = message;
+  return isValid;
 };
-
 const clearResetStatus = () => {
   document.getElementById("changepassword-status").style.display = "none";
 };

@@ -147,29 +147,82 @@ def create_notification_bulk(recipients, title, message, link_url="", triggered_
   ]
   Notification.objects.bulk_create(notifications)
 
-from django.urls import reverse
+from datetime import datetime
+def get_timestamp_value(doc):
 
-# def notify_customs_submanifest_pending(submanifest, triggered_by):
-#   """
-#   Sends notifications to all customs users when a submanifest
-#   has been approved by the admin and is pending customs review.
-#   """
-#   # ✅ Get all customs users
-#   customs_users = UserProfile.objects.filter(role="custom")
+    """Extract a comparable timestamp value from a document"""
+    data = doc.to_dict()
+    updated_at = data.get('updated_at')
+    
+    if not updated_at:
+        return 0
+    
+    # If it's a Firestore timestamp object
+    if hasattr(updated_at, 'timestamp'):
+        return updated_at.timestamp()
+    
+    # If it's already a number (Unix timestamp)
+    if isinstance(updated_at, (int, float)):
+        return updated_at
+    
+    # If it's a datetime object
+    if isinstance(updated_at, datetime):
+        return updated_at.timestamp()
+    
+    # Default fallback
+    return 0
 
-#   if not customs_users.exists():
-#     return  # no customs officers in the system
+# helper function to sync vessel data to Firestore
+from accounts.firebase import firestore_client
+from google.cloud.firestore import SERVER_TIMESTAMP
 
-#   # ✅ Build link to customs review page
-#   link_url = reverse("submanifest-review", args=[submanifest.submanifest_id])
-#   print("=============== NOTIFY CUSTOMS ===============")
-#   print("LINK NI CUSTOM: ", link_url)
-#   # ✅ Create the notification for all customs
-#   create_notification_bulk(
-#     recipients=customs_users,
-#     title="Submanifest Pending Customs Review",
-#     message=f"Submanifest #{submanifest.submanifest_number} was approved by Admin and is now pending your review.",
-#     link_url=link_url,
-#     triggered_by=triggered_by
-#   )
+def sync_vessel_add(vessel_obj):
+  # collections = firestore_client.collections()
+  # print("🔍 Existing collections:", [c.id for c in collections])
+  """Add vessel to Firestore"""
+  doc_data = {
+    "vessel_id": str(vessel_obj.vessel_id),
+    "name": vessel_obj.name,
+    "imo": vessel_obj.imo,
+    "vessel_type": vessel_obj.vessel_type,
+    "status": vessel_obj.status,
+    "capacity": vessel_obj.capacity,
+    "created_at": SERVER_TIMESTAMP,
+    "updated_at": SERVER_TIMESTAMP,
+    "created_by_uid": vessel_obj.created_by.firebase_uid,
+  }
 
+  # Use vessel_id as document ID
+  firestore_client.collection("Vessels").document(str(vessel_obj.vessel_id)).set(doc_data)
+  print(f"Vessel '{vessel_obj.name}' added to Firestore with ID {vessel_obj.vessel_id}.")
+
+def sync_update_vessel(vessel_obj):
+  """Update vessel in Firestore"""
+  doc_ref = firestore_client.collection("Vessels").document(str(vessel_obj.vessel_id))
+    
+  # Check if document exists
+  if not doc_ref.get().exists:
+    print(f"Vessel ID {vessel_obj.vessel_id} not found in Firestore.")
+    return
+
+  doc_ref.update({
+    "name": vessel_obj.name,
+    "imo": vessel_obj.imo,
+    "vessel_type": vessel_obj.vessel_type,
+    "status": vessel_obj.status,
+    "capacity": vessel_obj.capacity,
+    "updated_at": SERVER_TIMESTAMP,  # ← Changed
+  })
+  print(f"Vessel '{vessel_obj.name}' updated in Firestore.")
+
+def sync_delete_vessel(vessel_id):
+  """Delete vessel from Firestore"""
+  doc_ref = firestore_client.collection("Vessels").document(str(vessel_id))
+  
+  # Check if document exists
+  if not doc_ref.get().exists:
+    print(f"Vessel ID {vessel_id} not found in Firestore.")
+    return
+
+  doc_ref.delete()
+  print(f"Vessel ID {vessel_id} deleted from Firestore.")

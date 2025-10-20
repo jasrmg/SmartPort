@@ -456,7 +456,7 @@ td.editable:hover {
 .btn-update:disabled {
   background-color: #a7d5bc;
   color: #ffffff;
-  cursor: not-allowed;
+  cursor: not-allowed !important;
   opacity: 0.7;
 }
 .btn-update {
@@ -472,6 +472,7 @@ td.editable:hover {
   color: #fff;
   border: none;
   transition: background-color 0.2s ease-in-out;
+  min-width: 120px;
 }
 .btn-delete:hover {
   background-color: #b71c1c;
@@ -480,7 +481,7 @@ td.editable:hover {
 /* INPUT READ ONLY */
 input[readonly] {
   background-color: #f5f5f5;
-  cursor: not-allowed;
+  cursor: not-allowed !important;
   color: #555;
 }
 input[readonly]:focus {
@@ -496,7 +497,7 @@ select.valid {
 
 input.invalid,
 select.invalid {
-  border: 2px solid #e74c3c; /* Red */
+  border: 2px solid #e74c3c !important;
 }
 
 td.status-column .status-badge.assigned {

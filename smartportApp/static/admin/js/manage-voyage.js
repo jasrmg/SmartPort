@@ -84,7 +84,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
 
       selectedCell = cell;
-      originalStatus = cell.innerText.trim().toLowerCase();
+      originalStatus =
+        cell.dataset.currentStatus || cell.innerText.trim().toLowerCase();
       currentVoyageId = cell.dataset.id;
       currentVoyageNumber = cell.closest("tr").querySelector("td").innerText;
 
@@ -97,8 +98,28 @@ document.addEventListener("DOMContentLoaded", () => {
         option.text = formatStatus(status);
         if (status === originalStatus) option.selected = true;
 
-        // Disable "assigned" option so it can't be selected
-        if (status === "assigned") {
+        // Define disabled options based on current status
+        let shouldDisable = false;
+
+        /*
+          Voyage Status Transition Rules:
+
+          - ASSIGNED → can only change to IN TRANSIT
+          - IN TRANSIT → can change to DELAYED or ARRIVED
+          - DELAYED → can change back to IN TRANSIT or proceed to ARRIVED
+          - ARRIVED → final state; no further updates allowed
+        */
+        if (originalStatus === "assigned") {
+          shouldDisable = status !== "assigned" && status !== "in_transit";
+        } else if (originalStatus === "in_transit") {
+          shouldDisable = status === "assigned";
+        } else if (originalStatus === "delayed") {
+          shouldDisable = status === "assigned";
+        } else if (originalStatus === "arrived") {
+          shouldDisable = status !== "arrived";
+        }
+
+        if (shouldDisable) {
           option.disabled = true;
           option.style.color = "#999";
         }
@@ -320,6 +341,7 @@ const updateVoyageStatus = async (voyageId, status, reason = "") => {
         const displayText = formatStatus(status);
         const className = status.toLowerCase();
         selectedCell.innerHTML = `<span class="status-badge ${className}">${displayText}</span>`;
+        selectedCell.dataset.currentStatus = status;
       }
 
       selectedCell = null;

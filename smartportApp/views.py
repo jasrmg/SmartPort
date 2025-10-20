@@ -656,6 +656,7 @@ def get_port_options(request):
   except Exception as e:
     return JsonResponse({"error": str(e)}, status=500)
 
+from smartportApp.utils.utils import sync_vessel_add, sync_update_vessel, sync_delete_vessel
 
 # API ENDPOINT FOR UPDATING THE VESSELS TABLE IN THE ALL VESSELS
 @csrf_exempt
@@ -678,6 +679,9 @@ def update_vessel_status(request):
     
     vessel.status = new_status
     vessel.save()
+
+    # sync to firestore
+    sync_update_vessel(vessel)
 
     # log to the activity log
     user_profile = getattr(request.user,'userprofile', None);
@@ -721,6 +725,9 @@ def update_vessel_name(request):
     vessel.name = new_name
     vessel.save()
 
+    # sync to firestore
+    sync_update_vessel(vessel)
+
     # log to the activity log
     user_profile = getattr(request.user, "userprofile", None)
     if not user_profile:
@@ -755,7 +762,11 @@ def delete_vessel(request):
     if not vessel:
       return JsonResponse({"success": False, "message": "Vessel not found."}, status=404)
 
+    vessel_id = vessel.vessel_id 
+
     vessel.delete()
+    # sync to firestore
+    sync_delete_vessel(vessel_id)
     return JsonResponse({"success": True})
 
   except Exception as e:
@@ -801,7 +812,8 @@ def add_vessel(request):
       capacity=capacity,
       created_by=user
     )
-    print("USER IN ADD VESSEL: ", user)
+    # sync to firestore
+    sync_vessel_add(vessel)
     
     log_vessel_activity(
       vessel=vessel,
@@ -1127,7 +1139,7 @@ def update_voyage_status(request):
 
       for cargo in cargos:
         # Save cargo data in Firestore
-        cargo_ref = firestore_client.collection("cargo").document(str(cargo.cargo_id))
+        cargo_ref = firestore_client.collection("Cargo").document(str(cargo.cargo_id)) # use b's naming
 
         cargo_data = {
           "cargo_id": cargo.cargo_id,
@@ -1145,17 +1157,7 @@ def update_voyage_status(request):
         }
         cargo_ref.set(cargo_data, merge=True) # change cargo_data to the collection name sa ila ka kiro
 
-        # Add delivery record in cargo_delivery
-        delivery_ref = firestore_client.collection("cargo_delivery").document(str(cargo.cargo_id))
-        delivery_data = {
-          "cargo_id": cargo.cargo_id,
-          "status": "Pending",
-          "confirmed_at": None, # team b will add the name of the person that received the cargo
-          "confirmed_by": "",  # team b will add the name of the person that received the cargo
-          "remarks": "" # team b will add the name of the person that received the cargo
-        }
-        delivery_ref.set(delivery_data, merge=True)
-
+        
       print(f"✅ Synced {cargos.count()} cargos to Firestore for voyage {voyage.voyage_number}")
     else:
       voyage.save()
@@ -1236,7 +1238,7 @@ def update_voyage_status(request):
 
       if shipper_ids:
         # Get the actual UserProfile objects
-        shippers = UserProfile.objects.filter(id__in=shipper_ids)
+        shippers = UserProfile.objects.filter(user_id__in=shipper_ids)
 
         # Create notification
         notification_title = f"Voyage {voyage.voyage_number} Has Arrived"
@@ -1829,7 +1831,7 @@ def approve_incident(request, incident_id):
       user=incident.reporter,
       title="Incident Report Approved",
       message=f"Your incident report at {incident.location} has been approved by the admin.",
-      link_url=reverse("report-feed"),
+      link_url=reverse("shipper-incident-feed"),
       triggered_by=request.user.userprofile
     )
 
@@ -1982,21 +1984,31 @@ def get_resolution_details(request, incident_id):
   try:
     incident = IncidentReport.objects.get(incident_id=incident_id)
 
-    if not incident.resolution:
+    print(f"Found incident: {incident.incident_id}")
+    print(f"Has resolution: {hasattr(incident, 'resolution')}")
+
+    if not hasattr(incident, 'resolution') or not incident.resolution:
+      print("No resolution found!")
       return JsonResponse({'success': False, 'error': 'No resolution found'})
     
+    print(f"Resolution found: {incident.resolution}")
+
     resolution_data = {
       'resolution_report': incident.resolution.resolution_report,
       'resolution_date': incident.resolution.resolution_date.isoformat(),
-      'resolved_by_name': incident.resolution.resolved_by.user.get_full_name() if incident.resolution.resolved_by  else 'Unknown'
+      'resolved_by_name': incident.resolution.resolved_by.auth_user.get_full_name() if incident.resolution.resolved_by  else 'Unknown'
     }
     return JsonResponse({
       'success': True,
       'resolution': resolution_data
     })
   except IncidentReport.DoesNotExist:
+    print(f"Incident {incident_id} not found!")
     return JsonResponse({'success': False, 'error': 'Incident not found'})
   except Exception as e:
+    print(f"Error: {str(e)}")
+    import traceback
+    traceback.print_exc()
     return JsonResponse({'success': False, 'error': str(e)})
 
 
