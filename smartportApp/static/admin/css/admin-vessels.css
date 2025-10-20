@@ -472,6 +472,7 @@ td.editable:hover {
   color: #fff;
   border: none;
   transition: background-color 0.2s ease-in-out;
+  min-width: 120px;
 }
 .btn-delete:hover {
   background-color: #b71c1c;

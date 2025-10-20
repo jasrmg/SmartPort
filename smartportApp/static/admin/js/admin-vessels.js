@@ -12,6 +12,9 @@ const deleteVesselCloseBtn = document.getElementById("deleteVesselCloseBtn");
 const deleteVesselCancelBtn = document.getElementById("cancelDeleteBtn");
 const deleteVesselConfirmBtn = document.getElementById("confirmDeleteBtn");
 
+let selectedCell = null;
+let originalValue = "";
+
 const showToast = (msg, isError = false, duration = 2500) => {
   const toast = document.createElement("div");
   toast.className = `custom-toast ${isError ? "error" : ""}`;
@@ -118,6 +121,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!newName || newName === originalName) return;
 
+    // ADD SPINNER LOGIC
+    const submitBtn = updateEditVesselBtn;
+    const btnText = submitBtn.querySelector(".btn-text");
+    const spinner = submitBtn.querySelector(".spinner");
+
+    submitBtn.disabled = true;
+    btnText.textContent = "Updating";
+    spinner.style.display = "inline-block";
+
     try {
       const response = await fetch("/api/vessels/update-name/", {
         method: "POST",
@@ -134,9 +146,14 @@ document.addEventListener("DOMContentLoaded", function () {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        alert(
-          "Failed to update vessel name: " + (data.message || "Unknown error")
+        showToast(
+          "Failed to update vessel name: " + (data.message || "Unknown error"),
+          true
         );
+        // RESET BUTTON
+        btnText.textContent = "Update";
+        spinner.style.display = "none";
+        submitBtn.disabled = false;
         return;
       }
 
@@ -159,11 +176,16 @@ document.addEventListener("DOMContentLoaded", function () {
         originalName = newName;
 
         editVesselForm.reset();
+        btnText.textContent = "Update";
+        spinner.style.display = "none";
         updateEditVesselBtn.disabled = true;
-      }, 1500);
+      }, 500);
     } catch (err) {
       // ERROR MESSAGE
       showToast("Error updating vessel!");
+      btnText.textContent = "Update";
+      spinner.style.display = "none";
+      submitBtn.disabled = false;
     }
   });
 
@@ -230,10 +252,22 @@ document.addEventListener("DOMContentLoaded", function () {
     const statusBox = deleteVesselModal.querySelector(".status-message");
     const statusText = statusBox.querySelector(".status-message-text");
 
+    // ADD SPINNER LOGIC
+    const btnText = deleteVesselConfirmBtn.querySelector(".btn-text");
+    const spinner = deleteVesselConfirmBtn.querySelector(".spinner");
+
+    deleteVesselConfirmBtn.disabled = true;
+    btnText.textContent = "Deleting";
+    spinner.style.display = "inline-block";
+
     if (!targetIMO) {
       statusText.textContent = "Unable to find vessel IMO!";
       statusBox.classList.add("error");
       statusBox.style.display = "flex";
+
+      btnText.textContent = "Delete";
+      spinner.style.display = "none";
+      deleteVesselConfirmBtn.disabled = false;
       return;
     }
 
@@ -249,12 +283,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
       const data = await response.json();
 
-      // if (!response.ok || !data.success) {
-      //   statusText.textContent = "Failed to delete vessel!";
-      //   statusBox.classList.add("error");
-      //   statusBox.style.display = "flex";
-      //   return;
-      // }
+      // Wait 500ms before completing
+      await new Promise((resolve) => setTimeout(resolve, 500));
 
       // Successfully deleted — remove row from DOM
       targetRowToDelete.remove();
@@ -281,10 +311,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
       closeVesselDeleteModal();
       showToast("Vessel deleted successfully!");
+
+      // RESET BUTTON
+      btnText.textContent = "Delete";
+      spinner.style.display = "none";
+      deleteVesselConfirmBtn.disabled = false;
     } catch (err) {
       // ERROR MESSAGE
       closeVesselDeleteModal();
       showToast("An error occured while deleting the vessel.", true);
+      // RESET BUTTON
+      btnText.textContent = "Delete";
+      spinner.style.display = "none";
+      deleteVesselConfirmBtn.disabled = false;
     }
   });
 
@@ -442,9 +481,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
   // ------------------ STATUS UPDATE WHEN CLICKED ------------------
 
-  let selectedCell = null;
-  let originalValue = "";
-
   const confirmModal = document.getElementById("confirmStatusChangeModal");
 
   const cancelBtn = confirmModal.querySelector(".btn-cancel");
@@ -493,6 +529,16 @@ const confirmStatusChange = () => {
   const row = selectedCell.closest("tr");
   const imo = row.querySelector(".btn-icon.edit").dataset.imo;
 
+  // ADD SPINNER LOGIC
+  const confirmModal = document.getElementById("confirmStatusChangeModal");
+  const confirmBtn = confirmModal.querySelector(".btn-update");
+  const btnText = confirmBtn.querySelector(".btn-text");
+  const spinner = confirmBtn.querySelector(".spinner");
+
+  confirmBtn.disabled = true;
+  btnText.textContent = "Confirm";
+  spinner.style.display = "inline-block";
+
   fetch("/update-vessel-status/", {
     method: "POST",
     headers: {
@@ -502,6 +548,13 @@ const confirmStatusChange = () => {
     body: JSON.stringify({ imo, status: newValue }),
   })
     .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+    .then(({ ok, data }) => {
+      // Wait 500ms before completing
+      return new Promise((resolve) => setTimeout(resolve, 500)).then(() => ({
+        ok,
+        data,
+      }));
+    })
     .then(({ ok, data }) => {
       if (ok && data.success) {
         selectedCell.innerHTML = `
@@ -525,6 +578,10 @@ const confirmStatusChange = () => {
       cancelStatusChange();
     })
     .finally(() => {
+      // RESET BUTTON
+      btnText.textContent = "Confirm";
+      spinner.style.display = "none";
+      confirmBtn.disabled = false;
       closeConfirmModal();
     });
 };
