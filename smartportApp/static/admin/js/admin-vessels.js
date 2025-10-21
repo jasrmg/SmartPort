@@ -594,9 +594,7 @@ const formatStatus = (val) => {
 const makeStatusCellsEditable = () => {
   document.querySelectorAll("td.status-column").forEach((cell) => {
     cell.addEventListener("click", () => {
-      console.log("test");
       let currentStatus = cell.textContent.trim();
-      console.log("cs: ", currentStatus);
       if (cell.querySelector("select")) return;
 
       selectedCell = cell;
