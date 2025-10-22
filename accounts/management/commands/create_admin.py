@@ -13,6 +13,12 @@ class Command(BaseCommand):
   help = "Creates an admin user in Firebase and Django"
 
   def handle(self, *args, **kwargs):
+    # prevent creating another admin using this command
+    if UserProfile.objects.filter(role="admin").exists():
+      self.stdout.write(self.style.ERROR("An admin account already exists."))
+      self.stdout.write(self.style.WARNING("Please create additional admins through the SmartPort admin dashboard instead."))
+      return
+    
     email = input("Enter email for admin: ").strip()
     password = input("Enter password: ").strip()
     first_name = input("Enter first name: ").strip()
@@ -26,7 +32,7 @@ class Command(BaseCommand):
         display_name=f"{first_name} {last_name}"
       )
       uid = firebase_user.uid
-      self.stdout.write(self.style.SUCCESS(f"✅ Firebase user created (UID: {uid})"))
+      self.stdout.write(self.style.SUCCESS(f"Firebase user created (UID: {uid})"))
 
       # Django user
       django_user, created = User.objects.get_or_create(
@@ -72,11 +78,11 @@ class Command(BaseCommand):
         <!DOCTYPE html>
         <html lang="en">
           <body style="margin: 0; padding: 0; background-color: #f5f5f5; font-family: 'Montserrat', sans-serif;">
-            <table align="center" cellpadding="0" cellspacing="0" width="100%" style="max-width=600px; background-color: #fff; margin: 2rem auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);">
+            <table align="center" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #fff; margin: 2rem auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);">
               <tr>
                 <td style="padding: 2rem;">
-                  <h2 style="color: #0a1f44; margin-top: 0;">Hi {first_name} {last_name},<h2>
-                  <p style="font-size: 1rem; color: #333;>
+                  <h2 style="color: #0a1f44; margin-top: 0;">Hi {first_name} {last_name},</h2>
+                  <p style="font-size: 1rem; color: #333;">
                     Thank you for signing up with SmartPort! To complete your registration and activate your account, please verify your email address by clicking the button below:
                   </p>
 
@@ -102,17 +108,20 @@ class Command(BaseCommand):
         </html>
       """
 
-      email_message = EmailMessage(
-        subject=email_subject, 
-        body=email_body, 
-        from_email=None, 
-        to=[email]
-      )
-      email_message.content_subtype = "html"
-      email_message.send()
-      self.stdout.write(self.style.SUCCESS("✅ Verification email sent."))
+      # email_body = f"Hi, please verify your SmartPort admin account using the following link:\n\n {verification_url}"
+      # email_message = EmailMessage(
+      #   subject=email_subject, 
+      #   body=email_body, 
+      #   from_email=None, 
+      #   to=[email]
+      # )
+      # email_message.content_subtype = "html"
+      # email_message.send()
+      # self.stdout.write(self.style.SUCCESS("Verification email sent."))
 
-      self.stdout.write(self.style.SUCCESS("✅ Admin user created successfully."))
+      self.stdout.write(self.style.SUCCESS(f"Verification link (copy this to browser to verify admin): {verification_url}"))
+
+      self.stdout.write(self.style.SUCCESS("Admin user created successfully."))
 
     except Exception as e:
-      self.stderr.write(self.style.ERROR(f"❌ Error: {e}"))
+      self.stderr.write(self.style.ERROR(f"Error: {e}"))
