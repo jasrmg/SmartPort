@@ -165,57 +165,57 @@ def create_user_account(request):
     save_user_to_firestore(uid, first_name, last_name, email, role, avatar)
 
     # SEND EMAIL VERIFICATION WITH THE PASSWORD
-    # email_body = f"""
-    # <!DOCTYPE html>
-    # <html lang="en">
-    #   <body style="margin: 0; padding: 0; background-color: #f5f5f5; font-family: 'Montserrat', sans-serif;">
-    #     <table align="center" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px; background-color: #fff; margin: 2rem auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);">
-    #       <tr>
-    #         <td style="padding: 2rem;">
-    #           <h2 style="color: #0a1f44; margin-top: 0;">Hi {first_name} {last_name},</h2>
+    email_body = f"""
+    <!DOCTYPE html>
+    <html lang="en">
+      <body style="margin: 0; padding: 0; background-color: #f5f5f5; font-family: 'Montserrat', sans-serif;">
+        <table align="center" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px; background-color: #fff; margin: 2rem auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);">
+          <tr>
+            <td style="padding: 2rem;">
+              <h2 style="color: #0a1f44; margin-top: 0;">Hi {first_name} {last_name},</h2>
 
-    #           <p style="font-size: 1rem; color: #333;">
-    #             Your admin account has been successfully created for <strong>SmartPort</strong>.
-    #             Below are your login credentials:
-    #           </p>
+              <p style="font-size: 1rem; color: #333;">
+                Your admin account has been successfully created for <strong>SmartPort</strong>.
+                Below are your login credentials:
+              </p>
 
-    #           <ul style="font-size: 1rem; color: #333; line-height: 1.6;">
-    #             <li><strong>Email:</strong> {email}</li>
-    #             <li><strong>Temporary Password:</strong> {password}</li>
-    #           </ul>
+              <ul style="font-size: 1rem; color: #333; line-height: 1.6;">
+                <li><strong>Email:</strong> {email}</li>
+                <li><strong>Temporary Password:</strong> {password}</li>
+              </ul>
 
-    #           <p style="font-size: 1rem; color: #333;">
-    #             To activate your account and log in, please verify your email address by clicking the button below:
-    #           </p>
+              <p style="font-size: 1rem; color: #333;">
+                To activate your account and log in, please verify your email address by clicking the button below:
+              </p>
 
-    #           <p style="font-size: 14px; color: #d14343; margin-top: 1.5rem;">
-    #             ⚠️ This verification link will expire in <strong>30 minutes</strong>.
-    #           </p>
+              <p style="font-size: 14px; color: #d14343; margin-top: 1.5rem;">
+                ⚠️ This verification link will expire in <strong>30 minutes</strong>.
+              </p>
 
-    #           <p style="text-align: center; margin: 2rem 0;">
-    #             <a href="{verification_url}" target="_blank" style="background-color: #2d9c5a; color: white; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; font-size: 16px;">
-    #               Verify My Email
-    #             </a>
-    #           </p>
+              <p style="text-align: center; margin: 2rem 0;">
+                <a href="{verification_url}" target="_blank" style="background-color: #2d9c5a; color: white; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; font-size: 16px;">
+                  Verify My Email
+                </a>
+              </p>
 
-    #           <p style="font-size: 15px; color: #333;">Thanks,</p>
-    #           <p style="font-size: 15px; color: #333;">The <strong>SmartPort</strong> Team</p>
-    #         </td>
-    #       </tr>
-    #     </table>
-    #   </body>
-    # </html>
-    # """
+              <p style="font-size: 15px; color: #333;">Thanks,</p>
+              <p style="font-size: 15px; color: #333;">The <strong>SmartPort</strong> Team</p>
+            </td>
+          </tr>
+        </table>
+      </body>
+    </html>
+    """
 
-    # message = EmailMessage(
-    #   subject=f"SmartPort {role.capitalize()} Account",
-    #   body=email_body,
-    #   to=[email]
-    # )
-    # message.content_subtype = "html" 
-    # message.send()
+    message = EmailMessage(
+      subject=f"SmartPort {role.capitalize()} Account",
+      body=email_body,
+      to=[email]
+    )
+    message.content_subtype = "html" 
+    message.send()
 
-    print(f"⚠️ Email sending skipped. Verification link for {email}: {verification_url}")
+    # print(f"⚠️ Email sending skipped. Verification link for {email}: {verification_url}")
 
     return JsonResponse({"message": f"{role} account created and email verification sent!"})
   except Exception as e:

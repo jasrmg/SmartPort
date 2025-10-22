@@ -108,18 +108,18 @@ class Command(BaseCommand):
         </html>
       """
 
-      # email_body = f"Hi, please verify your SmartPort admin account using the following link:\n\n {verification_url}"
-      # email_message = EmailMessage(
-      #   subject=email_subject, 
-      #   body=email_body, 
-      #   from_email=None, 
-      #   to=[email]
-      # )
-      # email_message.content_subtype = "html"
-      # email_message.send()
-      # self.stdout.write(self.style.SUCCESS("Verification email sent."))
+      email_body = f"Hi, please verify your SmartPort admin account using the following link:\n\n {verification_url}"
+      email_message = EmailMessage(
+        subject=email_subject, 
+        body=email_body, 
+        from_email=None, 
+        to=[email]
+      )
+      email_message.content_subtype = "html"
+      email_message.send()
+      self.stdout.write(self.style.SUCCESS("Verification email sent."))
 
-      self.stdout.write(self.style.SUCCESS(f"Verification link (copy this to browser to verify admin): {verification_url}"))
+      # self.stdout.write(self.style.SUCCESS(f"Verification link (copy this to browser to verify admin): {verification_url}"))
 
       self.stdout.write(self.style.SUCCESS("Admin user created successfully."))
 

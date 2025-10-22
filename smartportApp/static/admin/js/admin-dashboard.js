@@ -76,10 +76,21 @@ const initShipmentChart = () => {
   const ctx = document.getElementById("shipmentChart")?.getContext("2d");
   const filterSelect = document.getElementById("shipmentFilter");
 
+  if (!ctx || !filterSelect) {
+    console.error("Shipment chart elements not found");
+    return;
+  }
+
   const updateShipmentChart = async (filter = "this_month") => {
     try {
+      console.log("Fetching shipment data with filter:", filter);
       const res = await fetch(`/api/chart/shipment-data/?filter=${filter}`);
+
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
       const { labels, data: values, comparison_stat } = await res.json();
+      console.log("Received data:", { labels, values, comparison_stat });
 
       if (shipmentChart) {
         shipmentChart.data.labels = labels;
@@ -99,11 +110,22 @@ const initShipmentChart = () => {
             ],
           },
           options: {
+            responsive: true,
+            maintainAspectRatio: false,
             plugins: {
               legend: {
                 display: true,
                 position: "bottom",
                 labels: { color: "#0a1f44", font: { size: 12 } },
+              },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: "#f0f0f0" },
+              },
+              x: {
+                grid: { display: false },
               },
             },
           },
@@ -114,19 +136,26 @@ const initShipmentChart = () => {
       const statValueEl = document.querySelector(".stat-value");
       const statLabelEl = document.querySelector(".stat-label");
 
-      statValueEl.textContent = `${
-        percent_change >= 0 ? "+" : ""
-      }${percent_change.toFixed(1)}%`;
-      statValueEl.style.color = percent_change < 0 ? "#d14343" : "#2d9c5a";
-      statLabelEl.textContent = comparison_label;
+      if (comparison_stat.is_new_activity) {
+        statValueEl.textContent = "New";
+        statValueEl.style.color = "#2d9c5a";
+        statLabelEl.textContent = "First activity this period";
+      } else {
+        statValueEl.textContent = `${
+          percent_change >= 0 ? "+" : ""
+        }${percent_change.toFixed(1)}%`;
+        statValueEl.style.color = percent_change < 0 ? "#d14343" : "#2d9c5a";
+        statLabelEl.textContent = comparison_label;
+      }
     } catch (err) {
       console.error("Error fetching shipment chart data:", err);
     }
   };
 
-  filterSelect?.addEventListener("change", (e) =>
-    updateShipmentChart(e.target.value)
-  );
+  filterSelect?.addEventListener("change", (e) => {
+    console.log("Filter changed to:", e.target.value);
+    updateShipmentChart(e.target.value);
+  });
   updateShipmentChart();
 };
 
@@ -211,10 +240,22 @@ const initIncidentChart = () => {
   const ctx = document.getElementById("incidentChart")?.getContext("2d");
   const filterSelect = document.getElementById("incidentFilter");
 
+  if (!ctx || !filterSelect) {
+    console.error("Incident chart elements not found");
+    return;
+  }
+
   const updateIncidentChart = async (filter = "last_6_months") => {
     try {
+      console.log("Fetching incident data with filter:", filter);
       const res = await fetch(`/api/chart/incident-data/?filter=${filter}`);
+
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+
       const data = await res.json();
+      console.log("Received incident data:", data);
 
       if (incidentChart) {
         incidentChart.data.labels = data.labels;
@@ -248,6 +289,10 @@ const initIncidentChart = () => {
             scales: {
               y: {
                 beginAtZero: true,
+                ticks: {
+                  stepSize: 1,
+                  precision: 0,
+                },
                 grid: { color: "#f0f0f0", drawBorder: false },
               },
               x: { grid: { display: false } },
@@ -256,16 +301,24 @@ const initIncidentChart = () => {
         });
       }
 
-      document.querySelector(
+      // Update footer stats - target the incident chart specifically
+      const incidentCard = document
+        .querySelector("#incidentChart")
+        .closest(".chart-card");
+      const statValueEl = incidentCard?.querySelector(
         ".chart-stat .stat-value"
-      ).textContent = `+${data.this_month_count}`;
+      );
+      if (statValueEl) {
+        statValueEl.textContent = `+${data.this_month_count}`;
+      }
     } catch (err) {
       console.error("Failed to fetch incident chart data:", err);
     }
   };
 
-  filterSelect?.addEventListener("change", (e) =>
-    updateIncidentChart(e.target.value)
-  );
+  filterSelect?.addEventListener("change", (e) => {
+    console.log("Incident filter changed to:", e.target.value);
+    updateIncidentChart(e.target.value);
+  });
   updateIncidentChart();
 };

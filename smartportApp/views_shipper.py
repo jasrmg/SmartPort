@@ -8,7 +8,7 @@ from django.core.exceptions import ObjectDoesNotExist
 
 from . models import Vessel, Voyage, Port, VoyageReport, ActivityLog, IncidentImage, IncidentReport, IncidentResolution, MasterManifest, SubManifest, Document, Notification, Cargo, CargoDelivery, CustomClearance, UserProfile
 
-from django.utils.timezone import make_aware, is_naive
+from django.utils.timezone import make_aware, is_naive, now
 from django.db.models import F, Q
 from django.db import transaction
 import logging
@@ -23,7 +23,6 @@ from smartportApp.utils.utils import with_approval_priority, serialize_incident,
 # --------------------------------- SHIPPER ---------------------------------
 # -------------------- TEMPLATES --------------------
 from datetime import timedelta
-from django.utils.timezone import now
 from django.db.models import Count, Sum
 from django.db.models.functions import TruncMonth
 # shows the vessel/s in the dashboard where the shipper has a shipment
@@ -256,7 +255,7 @@ def shipper_shipment_volume_chart_api(request):
     },
     # 'debug': debug_info  # Remove this in production
   })
-
+from django.utils.timezone import localtime
 @login_required
 def shipper_dashboard(request):
   # check if authenticated and role is shipper
@@ -266,8 +265,8 @@ def shipper_dashboard(request):
 
   # getting the logged user
   user = request.user.userprofile
-  print("BOBONG USER: ", user.first_name)
-  print("BOBONG USER: ", user.role)
+  # print("BOBONG USER: ", user.first_name)
+  # print("BOBONG USER: ", user.role)
 
   # data for the table
   # active shipments with select_related to avoid N+1 queries
@@ -287,6 +286,9 @@ def shipper_dashboard(request):
 
   # new arrivals today
   today = now().date()
+  # make aware: start and end of today in server timezones
+  today_start = localtime(now()).replace(hour=0, minute=0, second=0, microsecond=0)
+  today_end = localtime(now()).replace(hour=23, minute=59, second=59, microsecond=999999)
   new_arrivals_today_count = Voyage.objects.filter(
     arrival_date=today,
     status=Voyage.VoyageStatus.ARRIVED
@@ -304,7 +306,7 @@ def shipper_dashboard(request):
   # recent incident card count
   recent_incidents_count = IncidentReport.objects.filter(
     is_approved=True,
-    created_at__date=today
+    created_at__range=(today_start, today_end)
   ).count()
 
   context = {

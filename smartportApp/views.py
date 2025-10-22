@@ -106,16 +106,16 @@ def cargo_shipment_volume_data(request):
     label = "vs last month"
 
   elif filter_option == "last_3_months":
-    start_date = aware(datetime.today() - relativedelta(months=3))
+    start_date = aware((datetime.today() - relativedelta(months=2)).replace(day=1))
     end_date = now()
-    compare_start = aware(datetime.today() - relativedelta(months=6))
+    compare_start = aware((datetime.today() - relativedelta(months=5)).replace(day=1))
     compare_end = start_date - timedelta(days=1)
     label = "vs previous 3 months"
 
   elif filter_option == "last_6_months":
-    start_date = aware(datetime.today() - relativedelta(months=6))
+    start_date = aware((datetime.today() - relativedelta(months=5)).replace(day=1))
     end_date = now()
-    compare_start = aware(datetime.today() - relativedelta(months=12))
+    compare_start = aware((datetime.today() - relativedelta(months=11)).replace(day=1))
     compare_end = start_date - timedelta(days=1)
     label = "vs previous 6 months"
 
@@ -144,22 +144,43 @@ def cargo_shipment_volume_data(request):
     total_quantity=Sum("quantity")
   ).order_by("month")
 
-  current_total = sum(item["total_quantity"] or 0 for item in current_data)
+  data_dict = {}
+  for item in current_data:
+    month_key = item["month"].strftime("%b %Y")
+    data_dict[month_key] = item["total_quantity"] or 0
+
+  labels = []
+  values = []
+  current = start_date.replace(day=1)
+
+  while current <= end_date:
+    month_label = current.strftime("%b %Y")
+    labels.append(month_label)
+    values.append(data_dict.get(month_label, 0))  # 0 if no data for this month
+    current += relativedelta(months=1)
+
+  current_total = sum(values)
   previous_total = Cargo.objects.filter(
     submanifest__created_at__range=(compare_start, compare_end)
   ).aggregate(total_quantity=Sum("quantity"))["total_quantity"] or 0
 
-  percent_change = (
-    ((current_total - previous_total) / previous_total) * 100
-    if previous_total > 0 else 0
-  )
+  if previous_total > 0:
+    percent_change = ((current_total - previous_total) / previous_total) * 100
+    comparison_label_text = label
+  elif current_total > 0:
+    percent_change = None  # We'll handle this specially
+    comparison_label_text = "No data in previous period"
+  else:
+    percent_change = 0
+  comparison_label_text = label
 
   response = {
-    "labels": [entry["month"].strftime("%b") for entry in current_data],
-    "data": [entry["total_quantity"] or 0 for entry in current_data],
+    "labels": labels,
+    "data": values,
     "comparison_stat": {
-      "percent_change": round(percent_change, 1),
-      "comparison_label": label,
+      "percent_change": percent_change if percent_change is not None else 0,
+      "comparison_label": comparison_label_text,
+      "is_new_activity": previous_total == 0 and current_total > 0
     }
   }
 
@@ -189,28 +210,40 @@ def vessel_status_distribution(request):
 
 def incident_chart_data(request):
   filter_range = request.GET.get("filter", "last_6_months")
-  now = timezone.now()
+  now_time = timezone.now()
 
   if filter_range == "this_month":
-    start_date = now.replace(day=1)
+    start_date = now_time.replace(day=1)
+    end_date = now_time
+
   elif filter_range == "last_3_months":
-    start_date = (now - relativedelta(months=2)).replace(day=1)
+    start_date = (now_time - relativedelta(months=2)).replace(day=1)
+    end_date = now_time
+
   elif filter_range == "last_6_months":
-    start_date = (now - relativedelta(months=5)).replace(day=1)
+    start_date = (now_time - relativedelta(months=5)).replace(day=1)
+    end_date = now_time
+
   elif filter_range == "ytd":
-    start_date = now.replace(month=1, day=1)
+    start_date = now_time.replace(month=1, day=1)
+    end_date = now_time
+
   elif filter_range == "last_year":
-    start_date = (now - relativedelta(years=1)).replace(month=1, day=1)
+    last_year = now_time.year - 1
+    start_date = timezone.make_aware(datetime(last_year, 1, 1))
+    end_date = timezone.make_aware(datetime(last_year, 12, 31, 23, 59, 59))
+
   elif filter_range == "all_time":
     earliest = IncidentReport.objects.order_by("incident_datetime").first()
-    start_date = earliest.incident_datetime.replace(day=1) if earliest else now.replace(day=1)
+    start_date = earliest.incident_datetime.replace(day=1) if earliest else now_time.replace(day=1)
+    end_date = now_time
   else:
-    start_date = (now - relativedelta(months=5)).replace(day=1)  # fallback
+    start_date = (now_time - relativedelta(months=5)).replace(day=1)
+    end_date = now_time
 
-  end_date = now.replace(day=1)
 
   queryset = (
-    IncidentReport.objects.filter(incident_datetime__gte=start_date, incident_datetime__lte=now)
+    IncidentReport.objects.filter(incident_datetime__gte=start_date, incident_datetime__lte=end_date)
     .annotate(month=TruncMonth("incident_datetime"))
     .values("month")
     .annotate(count=Count("incident_id"))
@@ -218,16 +251,21 @@ def incident_chart_data(request):
   )
 
   data = {}
-  current = start_date
-  while current <= end_date:
+  current = start_date.replace(day=1)
+  end_month = end_date.replace(day=1)
+
+  while current <= end_month:
     data[current.strftime("%b %Y")] = 0
+    if filter_range == "last_year" and len(data) >= 12:
+      break
     current += relativedelta(months=1)
+
 
   for item in queryset:
     label = item["month"].strftime("%b %Y")
     data[label] = item["count"]
 
-  this_month_label = now.strftime("%b %Y")
+  this_month_label = now_time.strftime("%b %Y")
   this_month_count = data.get(this_month_label, 0)
 
   return JsonResponse({
