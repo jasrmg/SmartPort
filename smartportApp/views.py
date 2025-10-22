@@ -929,7 +929,10 @@ def assign_route(request):
       user_profile=user_profile
     )
 
-    return JsonResponse({"message": "Voyage assigned successfully.", "voyage_number": voyage_number})
+    return JsonResponse({
+      "message": f"Voyage #{voyage_number} assigned successfully and is now open for submanifest submissions.", 
+      "voyage_number": voyage_number
+    })
 
   except Exception as e:
     return JsonResponse({"error": str(e)}, status=500)

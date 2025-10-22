@@ -402,7 +402,7 @@ td.editable:hover {
 }
 
 /* No results message */
-.no-search-results {
+.vessels-table td.no-search-results {
   text-align: center;
   padding: 2rem;
   color: var(--dark-gray);

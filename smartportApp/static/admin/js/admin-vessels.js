@@ -354,7 +354,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const spinner = submitBtn.querySelector(".spinner");
 
     submitBtn.disabled = true;
-    btnText.textContent = "Adding...";
+    btnText.textContent = "Adding";
     spinner.style.display = "inline-block";
 
     const { name, imo, vessel_type, capacity } = result;

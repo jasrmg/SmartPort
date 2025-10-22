@@ -152,7 +152,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       // Show success modal with voyage number
-      showToast(`Voyage ${result.voyage_number} successfully created!`);
+      showToast(result.message);
       fetchAvailableVessels();
 
       localStorage.setItem(
