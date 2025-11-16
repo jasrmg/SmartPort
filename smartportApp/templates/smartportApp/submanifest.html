@@ -310,9 +310,34 @@
       </div>
     </div>
 
+    <!-- 1. Firebase Core -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+
+    <!-- 2. Firebase Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <!-- 3. Firebase Auth -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+    <!-- 4. Firebase Config -->
+    <script src="{% static 'global/firebase_config.js' %}"></script>
     <script src="{% static 'custom/js/submanifest.js' %}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script>
+      firebase.auth().onAuthStateChanged((user) => {
+        if (user) {
+          console.log("Logged-in user UID:", user.uid);
+          // You can now safely push to Firestore
+          db.collection("SubManifest")
+            .doc("someId")
+            .set({ example: true })
+            .then(() => console.log("Push succeeded"))
+            .catch((err) => console.error("Push failed:", err));
+        } else {
+          console.log("No user logged in");
+        }
+      });
+
       const csrftoken = document
         .querySelector('meta[name="csrf-token"]')
         .getAttribute("content");

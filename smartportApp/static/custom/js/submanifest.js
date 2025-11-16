@@ -241,20 +241,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (response.ok) {
         showToast(data.message);
+
         // hide the actions buttons:
         const actionContainer = document.querySelector(
           ".submanifest-actions-container"
         );
-        console.log(actionContainer);
-        console.log(data);
         if (actionContainer) {
           actionContainer.style.display = "none";
         }
+
         // Update status display if new status is provided
         if (data.new_status) {
           const statusElement = document.querySelector("#status-container");
-          console.log("status elem: ", statusElement);
-          console.log("data.new_status: ", data.new_status);
           if (statusElement) {
             // Update status text and class
             const statusMapping = {
@@ -272,6 +270,10 @@ document.addEventListener("DOMContentLoaded", () => {
             )}`;
           }
         }
+        // push to firebase if approved and firebase_data is present
+        if (action === "approve" && data.firebase_data) {
+          await pushToFirebase(data.firebase_data);
+        }
       } else {
         showToast(data.error, true);
         console.error(data.error);
@@ -282,6 +284,36 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 });
+
+// Function to push data to Firebase
+const pushToFirebase = async (firebaseData) => {
+  try {
+    const { submanifest, clearance } = firebaseData;
+
+    // Push to Submanifests collection
+    await db
+      .collection("SubManifests")
+      .doc(String(submanifest.submanifest_id))
+      .set(submanifest);
+    console.log("SUBMANIFEST OK");
+    // Push to CustomClearances collection
+    await db
+      .collection("CustomClearances")
+      .doc(String(clearance.clearance_id))
+      .set(clearance);
+    console.log("CUSTOM CLEARANCE OK");
+
+    console.log("Successfully pushed to Firebase");
+    showToast("Data synced to Firebase successfully!", false, 2000);
+  } catch (error) {
+    console.error("Firebase push error:", error);
+    showToast(
+      "Warning: Failed to sync with Firebase. Local approval succeeded.",
+      true,
+      3000
+    );
+  }
+};
 
 const showToast = (msg, isError = false, duration = 2500) => {
   const toast = document.createElement("div");

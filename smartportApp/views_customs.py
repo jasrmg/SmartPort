@@ -237,13 +237,6 @@ def handle_clearance_action(request, submanifest_id, action):
           submanifest.status = "pending_customs"
           submanifest.updated_by = user
           submanifest.save(update_fields=["status", "updated_by", "updated_at"])
-          # UPDATE ACTIVITY LOG
-          # log_vessel_activity(
-          #   vessel=submanifest.voyage.vessel,
-          #   action_type=ActivityLog.ActionType.SUBMANIFEST_APPROVED,
-          #   description=f"Submanifest #{submanifest.submanifest_number} was approved by the admin and is now pending for customs approval.",
-          #   user_profile=request.user.userprofile
-          # )
           # SEND NOTIF TO SHIPPER 
           create_notification(
             user=submanifest.created_by,
@@ -329,10 +322,45 @@ def handle_clearance_action(request, submanifest_id, action):
               )
           except ValueError as e:
             print(f"Notification creation failed. {e}")
+          
+          # prepare data for firebase
+          firebase_data = {
+            "submanifest": {
+              "submanifest_id": submanifest.submanifest_id,
+              "submanifest_number": submanifest.submanifest_number,
+              "consignee_name": submanifest.consignee_name,
+              "consignee_email": submanifest.consignee_email,
+              "consignee_address": submanifest.consignee_address,
+              "consignor_name": submanifest.consignor_name,
+              "consignor_email": submanifest.consignor_email,
+              "consignor_address": submanifest.consignor_address,
+              "container_no": submanifest.container_no,
+              "seal_no": submanifest.seal_no,
+              "bill_of_lading_no": submanifest.bill_of_lading_no,
+              "handling_instructions": submanifest.handling_instruction or "",
+              "status": submanifest.status,
+              "created_at": submanifest.created_at.isoformat(),
+              "updated_at": submanifest.updated_at.isoformat(),
+              "created_by_id": submanifest.created_by.firebase_uid,
+              "voyage_id": submanifest.voyage_id,
+            },
+            "clearance": {
+              "clearance_id": clearance.clearance_id,
+              "clearance_number": clearance.clearance_number,
+              "clearance_status": "approved",
+              "inspection_date": clearance.inspection_date.isoformat(),
+              "created_at": clearance.created_at.isoformat(),
+              "updated_at": clearance.updated_at.isoformat(),
+              "created_by_id": submanifest.created_by.firebase_uid,
+              "reviewed_by_id": user.firebase_uid,
+              "submanifest_id": submanifest.submanifest_id,
+            }
+          }
 
           return JsonResponse({
               "message": "Submanifest approved by Customs. Clearance generated!",
               "new_status": "approved",
+              "firebase_data": firebase_data,
             })
         
         elif action == "reject":
