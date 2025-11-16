@@ -286,6 +286,17 @@ class CustomClearance(models.Model):
 
 
 class Cargo(models.Model):
+  CARGO_TYPE_CHOICES = [
+    ('general', 'General'),
+    ('containerized', 'Containerized'),
+    ('bulk', 'Bulk'),
+    ('refrigerated', 'Refrigerated'),
+    ('perishable', 'Perishable'),
+    ('hazardous', 'Hazardous'),
+    ('fragile', 'Fragile'),
+    ('liquid', 'Liquid'),
+  ]
+
   cargo_id = models.AutoField(primary_key=True)
   submanifest = models.ForeignKey(
     SubManifest,
@@ -294,6 +305,11 @@ class Cargo(models.Model):
   )
 
   item_number = models.PositiveIntegerField()
+  cargo_type = models.CharField(
+    max_length=20,
+    choices=CARGO_TYPE_CHOICES,
+    default='general'
+  )
   description = models.TextField()
   quantity = models.PositiveIntegerField()
   value = models.DecimalField(max_digits=12, decimal_places=2)

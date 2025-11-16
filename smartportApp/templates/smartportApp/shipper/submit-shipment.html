@@ -162,6 +162,7 @@
           <input
             type="text"
             class="form-control"
+            placeholder="Jane Doe"
             id="consignorName"
             name="consignor_name"
             data-required
@@ -172,6 +173,7 @@
           <input
             type="email"
             class="form-control"
+            placeholder="janedoe@smartport.com"
             id="consignorEmail"
             name="consignor_email"
             data-required
@@ -184,6 +186,7 @@
           <input
             type="text"
             class="form-control"
+            placeholder="Street, Barangay, City"
             id="consignorAddress"
             name="consignor_address"
             data-required
@@ -201,6 +204,7 @@
           <input
             type="text"
             class="form-control"
+            placeholder="John Doe"
             id="consigneeName"
             name="consignee_name"
             data-required
@@ -211,6 +215,7 @@
           <input
             type="email"
             class="form-control"
+            placeholder="johndoe@smartport.com"
             id="consigneeEmail"
             name="consignee_email"
             data-required
@@ -223,6 +228,7 @@
           <input
             type="text"
             class="form-control"
+            placeholder="Street, Barangay, City"
             id="consigneeAddress"
             name="consignee_address"
             data-required
@@ -239,6 +245,31 @@
         <!-- Circular number indicator -->
         <div class="cargo-header">
           <div class="cargo-number">1</div>
+        </div>
+
+        <!-- Cargo Type Dropdown -->
+        <div class="form-group" style="width: 100%; margin-bottom: 1rem">
+          <label class="form-label">Cargo Type</label>
+          <select
+            class="form-control"
+            name="cargo_type[]"
+            required
+            data-required
+            id="cargoTypeSelect"
+          >
+            <option value="" disabled selected>-- Select Cargo Type --</option>
+            <option value="general">General</option>
+            <option value="containerized">Containerized</option>
+            <option value="bulk">Bulk</option>
+            <option value="refrigerated">Refrigerated</option>
+            <option value="perishable">Perishable</option>
+            <option value="hazardous">Hazardous</option>
+            <option value="fragile">Fragile</option>
+            <option value="liquid">Liquid</option>
+          </select>
+          <small class="form-helper"
+            >*Select the type that best describes your cargo.</small
+          >
         </div>
 
         <div class="cargo-details">
@@ -333,7 +364,12 @@
                 </div>
               </label>
 
-              <input type="text" class="form-control" name="hscode[]" />
+              <input
+                type="text"
+                class="form-control"
+                name="hscode[]"
+                placeholder="e.g., 8408.10.00"
+              />
             </div>
           </div>
         </div>
@@ -354,19 +390,49 @@
           <span class="btn-remove-cargo" title="Delete Cargo">&times;</span>
         </div>
 
+        <!-- Cargo Type Dropdown -->
+        <div class="form-group" style="width: 100%; margin-bottom: 1rem">
+          <label class="form-label">Cargo Type</label>
+          <select
+            class="form-control"
+            name="cargo_type[]"
+            required
+            data-required
+            id="cargoTypeSelect"
+          >
+            <option value="" disabled selected>-- Select Cargo Type --</option>
+            <option value="general">General</option>
+            <option value="containerized">Containerized</option>
+            <option value="bulk">Bulk</option>
+            <option value="refrigerated">Refrigerated</option>
+            <option value="perishable">Perishable</option>
+            <option value="hazardous">Hazardous</option>
+            <option value="fragile">Fragile</option>
+            <option value="liquid">Liquid</option>
+          </select>
+          <small class="form-helper"
+            >*Select the type that best describes your cargo.</small
+          >
+        </div>
+
         <div class="cargo-details">
           <div class="form-group" style="width: 100%">
             <label class="form-label">Cargo Description</label>
             <textarea
               class="form-control"
               name="cargo_description[]"
+              placeholder="e.g. Blue denim jeans, men's size 32"
               required
             ></textarea>
             <small class="form-helper">*Describe the item clearly.</small>
           </div>
           <div class="form-group" style="width: 100%">
             <label class="form-label">Additional Info</label>
-            <textarea class="form-control" name="additional_info[]"></textarea>
+            <textarea
+              class="form-control"
+              name="additional_info[]"
+              placeholder="e.g. Fragile item, handle with care. Requires temperature control."
+            ></textarea>
             <small class="form-helper">*Optional notes for handling.</small>
           </div>
         </div>

@@ -105,7 +105,8 @@
 .form-group {
   margin-bottom: 1.5rem;
 }
-#voyageSelect {
+#voyageSelect,
+#cargoTypeSelect {
   text-align: center;
 }
 

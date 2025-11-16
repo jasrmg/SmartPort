@@ -701,6 +701,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const cargoItems = [];
 
     cargoEntries.forEach((entry) => {
+      const cargoType =
+        entry.querySelector("select[name='cargo_type[]']")?.value || "general";
       const description =
         entry
           .querySelector("textarea[name='cargo_description[]']")
@@ -718,6 +720,7 @@ document.addEventListener("DOMContentLoaded", () => {
         entry.querySelector("input[name='hscode[]']")?.value.trim() || "";
 
       cargoItems.push({
+        cargo_type: cargoType,
         description,
         additional_info: additionalInfo,
         quantity: parseInt(quantity || "0", 10),
