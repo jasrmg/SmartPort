@@ -419,6 +419,9 @@ def send_reset_password_link(request):
     try:
       data = json.loads(request.body)
       email = data.get("email", "").strip()
+      if not email:
+        return JsonResponse({"error": "Email is required"}, status=400)
+      
       user = UserProfile.objects.get(email=email)
 
       uid = urlsafe_base64_encode(force_bytes(user.firebase_uid))
@@ -467,7 +470,7 @@ def send_reset_password_link(request):
 
       return JsonResponse({"message": "Reset email sent"})
     except UserProfile.DoesNotExist:
-      return JsonResponse({"error": "Email not found"}, status=404)
+      return JsonResponse({"error": "No account found with this email address."}, status=404)
     except Exception as e:
       return JsonResponse({"error": str(e)}, status=500)
     

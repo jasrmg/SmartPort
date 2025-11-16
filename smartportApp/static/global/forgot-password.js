@@ -42,30 +42,39 @@ document.addEventListener("DOMContentLoaded", () => {
       const email = document.getElementById("reset-email").value.trim();
       const btnText = forgotPasswordModal.querySelector(".btn-text");
       const btnSpinner = forgotPasswordModal.querySelector(".spinner");
-      console.log(btnSpinner);
 
       const sendBtn = document.getElementById("send-reset-email");
       const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       if (email === "") {
         showResetStatus("Please enter your email!", "error");
-        // statusMsg.textContent = "Please enter your email!";
         return;
       }
       if (!isValidEmail) {
         showResetStatus("Invalid Email! Please try again.", "error");
-        // statusMsg.textContent = "Invalid Email! Please try again.";
         return;
       }
 
       sendBtn.disabled = true;
-      //
-      // statusMsg.style.display = "block";
-      // statusMsg.textContent = "Sending reset email...";
 
       try {
         btnSpinner.style.display = "inline-block";
-        btnText.textContent = "Sending";
-        sendBtn.disabled = true;
+        btnText.textContent = "Checking...";
+
+        // 1. CHECK IF EMAIL EXISTS IN FIRESTORE
+        const usersRef = db.collection("users");
+        const querySnapshot = await usersRef.where("email", "==", email).get();
+
+        if (querySnapshot.empty) {
+          showResetStatus("No account found with this email address.", "error");
+          btnText.textContent = "Send Reset Link";
+          btnSpinner.style.display = "none";
+          return;
+        }
+
+        // 2. EMAIL EXISTS, SEND THE RESET LINK
+        btnText.textContent = "Sending...";
+
+        // sendBtn.disabled = true;
 
         const response = await fetch("/api/account/send-reset-link/", {
           method: "POST",
@@ -90,21 +99,6 @@ document.addEventListener("DOMContentLoaded", () => {
       } finally {
         sendBtn.disabled = false;
       }
-
-      // firebase
-      //   .auth()
-      //   .sendPasswordResetEmail(email)
-      //   .then(() => {
-      //     statusMsg.textContent =
-      //       "Password reset email sent. Please check your inbox.";
-      //     statusMsg.style.color = "var(--success)";
-      //   })
-      //   .catch((error) => {
-      //     console.error("Reset email error:", error);
-      //     statusMsg.textContent =
-      //       error.message || "An error occurred. Please try again.";
-      //     statusMsg.style.color = "var(--danger)";
-      //   });
     });
 });
 
