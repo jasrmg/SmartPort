@@ -1145,6 +1145,26 @@ def update_voyage_status(request):
           master_manifest_generated = True
           master_manifest_message = f"Master Manifest {master_manifest.mastermanifest_number} auto-generated."
           print(f"✅ Master Manifest auto-generated: {master_manifest.mastermanifest_number}")
+
+          # Push Master Manifest to Firestore
+          try:
+            master_manifest_ref = firestore_client.collection("MasterManifests").document(str(master_manifest.mastermanifest_id))
+            
+            master_manifest_data = {
+              "mastermanifest_id": master_manifest.mastermanifest_id,
+              "mastermanifest_number": master_manifest.mastermanifest_number,
+              "created_at": master_manifest.created_at,
+              "status": "generated",
+              "created_by_id": user.firebase_uid,
+              "vessel_id": voyage.vessel.vessel_id,
+              "voyage_id": voyage.voyage_id,
+            }
+            
+            master_manifest_ref.set(master_manifest_data, merge=True)
+            print(f"✅ Synced Master Manifest {master_manifest.mastermanifest_number} to Firestore")
+          except Exception as firebase_error:
+            print(f"❌ Failed to sync Master Manifest to Firestore: {str(firebase_error)}")
+          
           # Log the auto-generation
           log_vessel_activity(
             vessel=voyage.vessel,
