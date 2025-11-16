@@ -137,6 +137,7 @@
           <thead>
             <tr>
               <th>Item No.</th>
+              <th>Type</th>
               <th>Description</th>
               <th>Qty</th>
               <th>Weight (kg)</th>
@@ -155,13 +156,17 @@
                 </div>
                 {% endif %}
               </th>
-              <th>Additional Info</th>
             </tr>
           </thead>
           <tbody>
             {% for item in submanifest.cargo_items.all %}
             <tr>
               <td>{{ item.item_number }}</td>
+              <td>
+                <span class="cargo-type-badge cargo-type-{{ item.cargo_type }}">
+                  {{ item.get_cargo_type_display }}
+                </span>
+              </td>
               <td>{{ item.description }}</td>
               <td>{{ item.quantity }}</td>
               <td>{{ item.weight }}</td>
@@ -178,7 +183,6 @@
                 </span>
                 {% else %} {{ item.hs_code|default:"—" }} {% endif %}
               </td>
-              <td>{{ item.additional_info|default:"—" }}</td>
             </tr>
             {% empty %}
             <tr>
