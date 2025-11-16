@@ -26,7 +26,7 @@ body {
   /*margin: 20mm auto;*/
   padding: 20mm;
   margin: 0 auto;
-  padding: 10mm;  
+  padding: 10mm;
   background: #fff;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
   box-sizing: border-box;
@@ -41,7 +41,6 @@ body {
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
   box-sizing: border-box;
 }*/
-
 
 h1 {
   font-size: 22px;
@@ -127,65 +126,49 @@ th {
   margin-left: 10px;
   cursor: pointer;
 }
-/*
-@media print {
-  .actions {
-    display: none !important;
-  }
 
-  @page {
-    size: A4 portrait;
-    margin: 20mm;
-  }
-  body {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-
-  .a4-wrapper {
-    box-shadow: none;
-    margin: 0;
-  }
+.cargo-type-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
 }
 
-.back-button {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-  color: var(--secondary);
-  font-weight: 500;
-  margin-bottom: 15px;
-  transition: all 0.2s ease;
+.cargo-type-general {
+  background: #e0e7ff;
+  color: #4338ca;
 }
-
-.back-button:hover {
-  color: var(--primary);
+.cargo-type-containerized {
+  background: #dbeafe;
+  color: #1e40af;
 }
-
-.back-button i {
-  margin-right: 8px;
-  font-size: 1.1rem;
+.cargo-type-bulk {
+  background: #fef3c7;
+  color: #92400e;
 }
-.text-success {
-  color: var(--success);
-  font-weight: bold;
+.cargo-type-refrigerated {
+  background: #cffafe;
+  color: #0e7490;
 }
-
-.text-warning {
-  color: var(--warning);
-  font-weight: bold;
+.cargo-type-perishable {
+  background: #fee2e2;
+  color: #991b1b;
 }
-
-.text-danger {
-  color: var(--danger);
-  font-weight: bold;
+.cargo-type-hazardous {
+  background: #fecaca;
+  color: #7f1d1d;
 }
-
-.text-muted {
-  color: var(--dark-gray);
-  font-weight: normal;
+.cargo-type-fragile {
+  background: #fef9c3;
+  color: #854d0e;
 }
-*/
+.cargo-type-liquid {
+  background: #bfdbfe;
+  color: #1e3a8a;
+}
 
 @media print {
   .actions {
@@ -211,7 +194,9 @@ th {
     height: auto;
   }
 
-  table, th, td {
+  table,
+  th,
+  td {
     page-break-inside: avoid; /* Prevents rows from splitting */
   }
 }

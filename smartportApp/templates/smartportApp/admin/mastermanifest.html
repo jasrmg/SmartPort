@@ -115,24 +115,30 @@
           <thead>
             <tr>
               <th>Item No.</th>
+              <th>Type</th>
               <th>Description</th>
               <th>Quantity</th>
               <th>Weight (kg)</th>
               <th>Value (₱)</th>
               <th>HS Code</th>
-              <th>Additional Info</th>
             </tr>
           </thead>
           <tbody>
             {% for cargo in sub.cargo_items.all %}
             <tr>
               <td>{{ cargo.item_number }}</td>
+              <td>
+                <span
+                  class="cargo-type-badge cargo-type-{{ cargo.cargo_type }}"
+                >
+                  {{ cargo.get_cargo_type_display }}
+                </span>
+              </td>
               <td>{{ cargo.description }}</td>
               <td>{{ cargo.quantity }}</td>
               <td>{{ cargo.weight }}</td>
               <td>{{ cargo.value }}</td>
               <td>{{ cargo.hs_code|default:"—" }}</td>
-              <td>{{ cargo.additional_info|default:"—" }}</td>
             </tr>
             {% empty %}
             <tr>
