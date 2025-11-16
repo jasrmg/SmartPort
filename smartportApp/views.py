@@ -1113,7 +1113,7 @@ def update_voyage_status(request):
     if voyage.status == "arrived":
       return JsonResponse({"error": "Voyage is already marked as 'arrived'."}, status=403)
 
-    # Fetch the admin (you may be using Firebase, adjust this block as needed)
+    # Fetch the admin 
     user_email = request.user.email
     print("👤 User Email:", user_email)
     
@@ -1131,11 +1131,11 @@ def update_voyage_status(request):
     # Update voyage status
     voyage.status = new_status
 
-
     # Auto-generate master manifest when status changes to in_transit
     master_manifest_generated = False
     master_manifest_message = ""
 
+    # FIREBASE FOR MASTERMNIFEST
     if new_status == "in_transit":
       # Check if master manifest doesn't exist yet
       if not MasterManifest.objects.filter(voyage=voyage).exists():
@@ -1180,10 +1180,11 @@ def update_voyage_status(request):
 
       for cargo in cargos:
         # Save cargo data in Firestore
-        cargo_ref = firestore_client.collection("Cargo").document(str(cargo.cargo_id)) # use b's naming
+        cargo_ref = firestore_client.collection("Cargo").document(str(cargo.cargo_id)) 
 
         cargo_data = {
           "cargo_id": cargo.cargo_id,
+          "cargo_type": cargo.cargo_type or "kayata",
           "submanifest_id": cargo.submanifest.submanifest_id,
           "item_number": cargo.item_number,
           "description": cargo.description,
@@ -1196,7 +1197,7 @@ def update_voyage_status(request):
           "destination": cargo.submanifest.consignee_address if cargo.submanifest.consignee_address else "",
           "created_at": cargo.submanifest.created_at,
         }
-        cargo_ref.set(cargo_data, merge=True) # change cargo_data to the collection name sa ila ka kiro
+        cargo_ref.set(cargo_data, merge=True) 
 
         
       print(f"✅ Synced {cargos.count()} cargos to Firestore for voyage {voyage.voyage_number}")
