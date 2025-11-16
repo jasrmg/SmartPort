@@ -434,6 +434,8 @@ def shipper_deliveries_view(request):
 
   return render(request, "smartportApp/shipper/deliveries.html", context)
 
+from django.urls import reverse
+
 def shipper_submit_shipment_view(request):
   # check if authenticated and role is shipper
   auth_check = enforce_access(request, 'shipper')
@@ -545,6 +547,7 @@ def handle_post_request(request, submanifest_id):
       errors['container_number'] = ['Container number must be exactly 11 characters']
 
     # validate cargo data
+    cargo_types = request.POST.getlist('cargo_type[]')
     cargo_descriptions = request.POST.getlist('cargo_description[]')
     quantities = request.POST.getlist('quantity[]')
     weights = request.POST.getlist('weight[]')
@@ -559,6 +562,11 @@ def handle_post_request(request, submanifest_id):
     for i, desc in enumerate(cargo_descriptions):
       if not desc.strip():
         errors[f'cargo_description[{i}]'] = ['Cargo description is required']
+
+      # Validate cargo type
+      cargo_type = cargo_types[i] if i < len(cargo_types) else ''
+      if not cargo_type or cargo_type == '':
+        errors[f'cargo_type[{i}]'] = ['Cargo type is required']
       
       try:
         qty = int(quantities[i]) if i < len(quantities) else 0
@@ -609,6 +617,7 @@ def handle_post_request(request, submanifest_id):
 
     for i, desc in enumerate(cargo_descriptions):
       cargo_data = {
+        'cargo_type': cargo_types[i] if i < len(cargo_types) else 'general',
         'description': desc.strip(),
         'quantity': int(quantities[i]) if i < len(quantities) else 0,
         'weight': float(weights[i]) if i < len(weights) else 0,
@@ -677,7 +686,7 @@ def handle_post_request(request, submanifest_id):
       "success": True, 
       "message": "Submanifest updated and resubmitted successfully", 
       "status": submanifest.status, 
-      "redirect_url": ""
+      "redirect_url": reverse("shipper-dashboard")
     })
   except Exception as e:
     return JsonResponse({
@@ -1414,7 +1423,6 @@ def process_shipment_submission(request):
       create_cargo_items(request, submanifest)
       create_documents(request, submanifest, user)
 
-      # TODO: notify the admin
       # bulk creation of notification 1 per admin
       admin_users = UserProfile.objects.filter(role="admin")
       create_notification_bulk(
@@ -1602,8 +1610,9 @@ def create_cargo_items(request, submanifest):
   cargo_objects = []
   for i, item in enumerate(cargo_items, 1):
     cargo = Cargo(
-        submanifest=submanifest,
+      submanifest=submanifest,
       item_number=i,
+      cargo_type=item.get('cargo_type', 'general'),
       description=item.get('description', '').strip(),
       quantity=int(item.get('quantity', 0)),
       weight=Decimal(str(item.get('weight', 0))),

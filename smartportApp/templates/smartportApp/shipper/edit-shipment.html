@@ -263,6 +263,30 @@
           {% endif %}
         </div>
 
+        <!-- Cargo Type Dropdown -->
+        <div class="form-group" style="width: 100%; margin-bottom: 1rem">
+          <label class="form-label">Cargo Type</label>
+          <select
+            class="form-control cargoTypeSelect"
+            name="cargo_type[]"
+            required
+            data-required
+          >
+            <option value="" disabled>-- Select Cargo Type --</option>
+            <option value="general" {% if cargo.cargo_type == 'general' %}selected{% endif %}>General</option>
+            <option value="containerized" {% if cargo.cargo_type == 'containerized' %}selected{% endif %}>Containerized</option>
+            <option value="bulk" {% if cargo.cargo_type == 'bulk' %}selected{% endif %}>Bulk</option>
+            <option value="refrigerated" {% if cargo.cargo_type == 'refrigerated' %}selected{% endif %}>Refrigerated</option>
+            <option value="perishable" {% if cargo.cargo_type == 'perishable' %}selected{% endif %}>Perishable</option>
+            <option value="hazardous" {% if cargo.cargo_type == 'hazardous' %}selected{% endif %}>Hazardous</option>
+            <option value="fragile" {% if cargo.cargo_type == 'fragile' %}selected{% endif %}>Fragile</option>
+            <option value="liquid" {% if cargo.cargo_type == 'liquid' %}selected{% endif %}>Liquid</option>
+          </select>
+          <small class="form-helper"
+            >*Select the type that best describes your cargo.</small
+          >
+        </div>
+
         <div class="cargo-details">
           <div class="form-group" style="width: 100%">
             <label class="form-label">Cargo Description</label>
@@ -379,6 +403,31 @@
       <div class="cargo-number"></div>
       <span class="btn-remove-cargo" title="Delete Cargo">&times;</span>
     </div>
+
+    <!-- Cargo Type Dropdown -->
+        <div class="form-group" style="width: 100%; margin-bottom: 1rem">
+          <label class="form-label">Cargo Type</label>
+          <select
+            class="form-control"
+            name="cargo_type[]"
+            required
+            data-required
+            id="cargoTypeSelect"
+          >
+            <option value="" disabled selected>-- Select Cargo Type --</option>
+            <option value="general">General</option>
+            <option value="containerized">Containerized</option>
+            <option value="bulk">Bulk</option>
+            <option value="refrigerated">Refrigerated</option>
+            <option value="perishable">Perishable</option>
+            <option value="hazardous">Hazardous</option>
+            <option value="fragile">Fragile</option>
+            <option value="liquid">Liquid</option>
+          </select>
+          <small class="form-helper"
+            >*Select the type that best describes your cargo.</small
+          >
+        </div>
 
     <div class="cargo-details">
       <div class="form-group" style="width: 100%">

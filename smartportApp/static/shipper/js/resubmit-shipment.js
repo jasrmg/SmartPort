@@ -76,6 +76,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     cargoEntries.forEach((entry, index) => {
       const cargoId = entry.dataset.cargoId || null;
+      const cargoType =
+        entry.querySelector("select[name='cargo_type[]']")?.value || "general";
       const description =
         entry.querySelector('textarea[name="cargo_description[]"]')?.value ||
         "";
@@ -90,6 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
       cargos.push({
         id: cargoId,
         index: index,
+        cargoType,
         description,
         additionalInfo,
         quantity,
@@ -101,6 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     return cargos;
   };
+  console.log("CARGO STATE: ", captureCargosState());
 
   // Capture current documents state
   const captureDocumentsState = () => {
@@ -209,6 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Check field changes
       if (
+        original.cargoType !== current.cargoType ||
         original.description !== current.description ||
         original.additionalInfo !== current.additionalInfo ||
         original.quantity !== current.quantity ||

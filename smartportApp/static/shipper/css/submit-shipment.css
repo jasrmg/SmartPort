@@ -106,7 +106,7 @@
   margin-bottom: 1.5rem;
 }
 #voyageSelect,
-#cargoTypeSelect {
+.cargoTypeSelect {
   text-align: center;
 }
 
