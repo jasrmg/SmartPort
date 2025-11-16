@@ -1017,7 +1017,6 @@ def get_active_voyages():
 
 # ======================== UPDATE VOYAGE STATUS ========================
 
-# ==================== TESTING ZONE ====================
 def generate_master_manifest_logic(voyage, user):
   """
   Reusable logic to generate a master manifest for a voyage.
@@ -1075,6 +1074,26 @@ def generate_master_manifest(request, voyage_id):
     
     if not success:
       return JsonResponse({"error": message}, status=400)
+    
+    # Push Master Manifest to Firestore
+    try:
+      master_manifest_ref = firestore_client.collection("MasterManifests").document(str(master_manifest.mastermanifest_id))
+      
+      master_manifest_data = {
+        "mastermanifest_id": master_manifest.mastermanifest_id,
+        "mastermanifest_number": master_manifest.mastermanifest_number,
+        "created_at": master_manifest.created_at,
+        "status": "generated",
+        "created_by_id": user.firebase_uid,
+        "vessel_id": voyage.vessel.vessel_id,
+        "voyage_id": voyage.voyage_id,
+      }
+      
+      master_manifest_ref.set(master_manifest_data, merge=True)
+      print(f"✅ Synced Master Manifest {master_manifest.mastermanifest_number} to Firestore (manual generation)")
+    except Exception as firebase_error:
+      print(f"❌ Failed to sync Master Manifest to Firestore: {str(firebase_error)}")
+      # Don't fail the request if Firebase sync fails
     
     return JsonResponse({
       "message": message,
