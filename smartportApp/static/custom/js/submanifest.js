@@ -304,7 +304,7 @@ const pushToFirebase = async (firebaseData) => {
     console.log("CUSTOM CLEARANCE OK");
 
     console.log("Successfully pushed to Firebase");
-    showToast("Data synced to Firebase successfully!", false, 2000);
+    // showToast("Data synced to Firebase successfully!", false, 2000);
   } catch (error) {
     console.error("Firebase push error:", error);
     showToast(

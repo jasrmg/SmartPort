@@ -12,6 +12,7 @@ venv/
 # FIREBASE
 firebase_service_account.json
 firebase_config.js
+smartport_service_account.json
 # DJANGO
 /media/
 /staticfiles/
