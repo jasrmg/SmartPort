@@ -1,6 +1,10 @@
 .git
 venv
 .venv
+node_modules
+test-results
+playwright-report
+blob-report
 __pycache__
 *.py[cod]
 .env

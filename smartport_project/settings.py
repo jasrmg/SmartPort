@@ -52,6 +52,7 @@ MIDDLEWARE = [
     'accounts.middleware.FirebaseAuthMiddleware',
 
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     
     'django.middleware.common.CommonMiddleware',
@@ -144,6 +145,17 @@ STATIC_URL = '/static/'
 #   BASE_DIR / "static",
 # ]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        # Compressed, not hashed. The browser Firebase config is mounted at
+        # runtime, so a hashed filename baked at build time would not match it.
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 

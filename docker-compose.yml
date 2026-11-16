@@ -1,15 +1,18 @@
+# Development stack. The source tree is bind-mounted and Django uses runserver.
+# Production: docker compose -f docker-compose.prod.yml up --build
+
 services:
   db:
     image: mysql:8.0
     environment:
-      MYSQL_DATABASE: smartport_db
-      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: ${DB_NAME:-smartport_db}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot123"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -23,8 +26,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
     volumes:
       - .:/app
-      
+
 volumes:
   mysql_data:

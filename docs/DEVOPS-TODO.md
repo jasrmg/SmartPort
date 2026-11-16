@@ -38,17 +38,22 @@ image built by CI, a deployment made by the pipeline, Grafana dashboards, and a
 
 ## 2. Production-ready image
 
-- [ ] Add `gunicorn` and `whitenoise` to the requirements, run `collectstatic`,
-      and start with gunicorn instead of `runserver`
-- [ ] Run as a non-root user
-- [ ] `DEBUG` off by default in the image
-- [ ] Separate dev and prod compose files. The current compose bind-mounts the
-      source, which is fine for development only
-- [ ] The compose healthcheck contains the database password as a literal. Read
-      it from the environment instead
-- [ ] Do not publish the MySQL port to the host unless it is needed
-- [ ] Re-save `requirements.txt` as UTF-8. It is UTF-16 with CRLF now
-- [ ] Add a health endpoint for the app and a `HEALTHCHECK` in the image
+- [x] Add `gunicorn` and `whitenoise` to the requirements, run `collectstatic`,
+      and start with gunicorn instead of `runserver`. Dev compose still
+      overrides the command with `runserver`.
+- [x] Run as a non-root user (`appuser`, uid 1000)
+- [x] `DEBUG` off unless the env var is the string `True`. The prod compose
+      file forces `DEBUG=False` even when `.env` says otherwise.
+- [x] Separate dev and prod compose files. `docker-compose.yml` bind-mounts
+      the source. `docker-compose.prod.yml` does not.
+- [x] The database healthcheck reads `MYSQL_ROOT_PASSWORD` instead of a
+      literal. The password still comes from `DB_PASSWORD` in `.env`.
+- [x] The prod compose file does not publish MySQL. The dev file still
+      publishes `3306` so a host client can reach the database.
+- [x] `requirements.txt` is UTF-8.
+- [x] `GET /health/` checks the database. The image has a `HEALTHCHECK`
+      against that path. A fresh database with no tables stays unhealthy
+      until migrations run (section 3).
 
 ## 3. Make it start by itself
 

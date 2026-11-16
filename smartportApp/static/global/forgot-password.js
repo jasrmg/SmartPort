@@ -58,24 +58,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       try {
         btnSpinner.style.display = "inline-block";
-        btnText.textContent = "Checking...";
-
-        // 1. CHECK IF EMAIL EXISTS IN FIRESTORE
-        const usersRef = db.collection("users");
-        const querySnapshot = await usersRef.where("email", "==", email).get();
-
-        if (querySnapshot.empty) {
-          showResetStatus("No account found with this email address.", "error");
-          btnText.textContent = "Send Reset Link";
-          btnSpinner.style.display = "none";
-          return;
-        }
-
-        // 2. EMAIL EXISTS, SEND THE RESET LINK
         btnText.textContent = "Sending...";
 
-        // sendBtn.disabled = true;
-
+        // The server looks the address up in MySQL. The login page has no
+        // Firestore client, so a browser-side `db` lookup throws before send.
         const response = await fetch("/api/account/send-reset-link/", {
           method: "POST",
           headers: {
@@ -93,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btnText.textContent = "Send Reset Link";
         showResetStatus("Reset link sent! Please check your email", "success");
       } catch (error) {
-        btnSpinner.display = "none";
+        btnSpinner.style.display = "none";
         btnText.textContent = "Send Reset Link";
         showResetStatus(error.message || "Error sending reset link", "error");
       } finally {
