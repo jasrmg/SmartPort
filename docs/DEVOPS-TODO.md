@@ -23,19 +23,18 @@ image built by CI, a deployment made by the pipeline, Grafana dashboards, and a
 
 ## 1. Security (do first)
 
-- [ ] Rotate the two Firebase service-account keys in the Firebase / Google Cloud
-      console. They are still in git history, on `main` as well as this branch.
-- [ ] Also change the Django `SECRET_KEY` and the email password
-- [ ] Add the two JSON file names to `.gitignore`. Only
-      `firebase_service_account.json` and `smartport-v2.json` are ignored now
-- [ ] Add an `.env.example` with the variable names and no values. The settings
-      read: `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `FIREBASE_ADMIN_KEY`,
-      `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `EMAIL_BACKEND`,
-      `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`,
-      `EMAIL_HOST_PASSWORD`
-- [ ] Remove the fallback default for `DB_PASSWORD` in `settings.py`
-- [ ] Do NOT make this repo public. The credentials are in its history. Create a
-      new public repo from a clean copy with no history
+- [ ] The old Gothong service-account key is still in git history (`4701342`,
+      `cdbe5f6`), including `main`. The Firebase project for that key was
+      deleted, so the key cannot sign in anymore. A public copy still needs a
+      new repository with no history. Do not publish this repo.
+- [x] `smartport-v2.json` is not in git history. It is only on disk and ignored.
+- [x] `SECRET_KEY` in `.env` is no longer the placeholder. No email password is
+      set. Mail uses the console backend.
+- [x] `.gitignore` ignores `firebase_service_account.json`,
+      `gothongb-service-account.json`, `smartport_service_account.json`,
+      `smartport-v2.json`, and `firebase_config.js`. `.dockerignore` matches.
+- [x] `.env.example` lists the variable names with empty secrets.
+- [x] `settings.py` no longer falls back to a database password.
 
 ## 2. Production-ready image
 

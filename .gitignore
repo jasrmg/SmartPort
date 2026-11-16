@@ -12,6 +12,8 @@ venv/
 # FIREBASE
 firebase_service_account.json
 firebase_config.js
+gothongb-service-account.json
+smartport_service_account.json
 smartport-v2.json
 
 # DJANGO
