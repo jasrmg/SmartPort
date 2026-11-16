@@ -1,7 +1,6 @@
 from django.core.management.base import BaseCommand
 from smartportApp.models import Vessel, Voyage, Port
 from accounts.models import UserProfile
-from django.utils import timezone
 import random
 
 class Command(BaseCommand):

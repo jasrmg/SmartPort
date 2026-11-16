@@ -3,16 +3,14 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 
-from django.http import JsonResponse, HttpResponse, HttpResponseForbidden, Http404
-from firebase_admin import auth
+from django.http import JsonResponse, HttpResponse, Http404
 from accounts.models import UserProfile
 
 from django.views.decorators.http import require_POST, require_GET
-from django.views.decorators.csrf import csrf_exempt
 from django.core.paginator import Paginator, EmptyPage
 from django.db.models import Case, When, IntegerField
 
-from . models import Vessel, Voyage, Port, VoyageReport, ActivityLog, IncidentImage, IncidentReport, IncidentResolution, MasterManifest, SubManifest, Document, Notification, Cargo
+from . models import Vessel, Voyage, Port, VoyageReport, ActivityLog, IncidentImage, IncidentReport, IncidentResolution, MasterManifest, SubManifest, Cargo
 
 # import the helper functions
 from smartportApp.utils.utils import serialize_incident, create_notification, determine_impact_level, with_approval_priority, enforce_access, log_vessel_activity
@@ -539,7 +537,7 @@ def master_manifest_detail_view(request, mastermanifest_id):
   }
   return render(request, "smartportApp/admin/mastermanifest.html", context)
 
-from django.db.models import F, Q, Value
+from django.db.models import Q, Value
 def report_feed_view(request):
   auth_check = enforce_access(request, 'admin')
   if auth_check:
@@ -1108,7 +1106,6 @@ def generate_master_manifest(request, voyage_id):
 
 # ============================================================
 from accounts.firebase import firestore_client
-from google.cloud import firestore
 
 # MANAGE VOYAGE
 @require_POST
@@ -1475,7 +1472,6 @@ def filter_vessels_by_type(request):
     return JsonResponse({"error": str(e)}, status=500)
 
 
-from collections import defaultdict
 from django.utils.timezone import localtime
 
 import logging

@@ -1,7 +1,7 @@
 from django.shortcuts import render
-from . models import SubManifest, CustomClearance, UserProfile, Cargo, ActivityLog
+from . models import SubManifest, CustomClearance, UserProfile, Cargo
 from django.shortcuts import render, get_object_or_404
-from django.http import JsonResponse, HttpResponseForbidden
+from django.http import JsonResponse
 
 from django.utils.timezone import now
 from django.db import transaction
@@ -9,7 +9,7 @@ from django.db import transaction
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 
-from smartportApp.utils.utils import enforce_access, log_vessel_activity
+from smartportApp.utils.utils import enforce_access
 
   
 
@@ -212,8 +212,6 @@ def submanifest_review(request, submanifest_id):
   
 
 # -----
-from accounts.firebase import firestore_client
-from google.cloud import firestore
 
 from smartportApp.utils.utils import create_notification, create_notification_bulk
 import json
