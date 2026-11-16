@@ -23,6 +23,7 @@ smartport-v2.json
 
 db.sqlite3
 
-package-lock.json
-package.json
 node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
