@@ -1,0 +1,11 @@
+.git
+venv
+.venv
+__pycache__
+*.py[cod]
+.env
+firebase_service_account.json
+gothongb-service-account.json
+smartport_service_account.json
+media
+staticfiles
