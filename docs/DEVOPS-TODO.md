@@ -65,6 +65,9 @@ image built by CI, a deployment made by the pipeline, Grafana dashboards, and a
       to `Vessel 10`, and voyages `VOY-1000` to `VOY-1007`. Still missing a
       repeatable way to create one shipper, one customs user, and one
       employee. `create_admin` is interactive and only creates the admin.
+      The product flow those accounts have to walk is in
+      `docs/capstone-flow.md`. Seed and Playwright edge cases should follow
+      that file, not be invented ahead of it.
 - [x] The Firebase key is mounted, not copied into the image.
       `docker-compose.prod.yml` mounts `smartport-v2.json` at the path in
       `FIREBASE_ADMIN_KEY`. Dev compose bind-mounts the whole project, which
@@ -99,3 +102,17 @@ image built by CI, a deployment made by the pipeline, Grafana dashboards, and a
 - Pairing this with the e2e tests gives test automation evidence. Keep the
   claims limited to what has actually been run.
 - A public version needs a fresh repo, clean history, and rotated keys first.
+  The running app uses `smartport-v2.json`. The old Gothong key is still in
+  commits `4701342` and `cdbe5f6`.
+- Product flow: `docs/capstone-flow.md`.
+- Bug, shipper signup. `depmagooo@gmail.com` shows Firebase
+  `auth/email-already-in-use`, while that address is not visible in the
+  Firebase console the user checked. A different address,
+  `alainnnsarmago@gmail.com`, stays on the signup button. Signup calls
+  `createUserWithEmailAndPassword` before it writes Firestore or MySQL, so
+  a failed attempt can leave an Authentication user with no app profile.
+  The profile is written only after the verification modal reports the
+  email as verified (`smartportApp/static/global/auth.js`).
+- Bug, employee signup redirect. After verification, an employee is sent to
+  `/employee-dashboard/`. That route is commented out. The employee app
+  lives at `/employee/incident-feed/`.
