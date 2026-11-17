@@ -28,8 +28,8 @@ image built by CI, a deployment made by the pipeline, Grafana dashboards, and a
       deleted, so the key cannot sign in anymore. A public copy still needs a
       new repository with no history. Do not publish this repo.
 - [x] `smartport-v2.json` is not in git history. It is only on disk and ignored.
-- [x] `SECRET_KEY` in `.env` is no longer the placeholder. No email password is
-      set. Mail uses the console backend.
+- [x] `SECRET_KEY` in `.env` is no longer the placeholder. The Gmail app
+      password is only in `.env`, which is gitignored.
 - [x] `.gitignore` ignores `firebase_service_account.json`,
       `gothongb-service-account.json`, `smartport_service_account.json`,
       `smartport-v2.json`, and `firebase_config.js`. `.dockerignore` matches.
@@ -57,14 +57,18 @@ image built by CI, a deployment made by the pipeline, Grafana dashboards, and a
 
 ## 3. Make it start by itself
 
-- [ ] `CMD` runs no migrations. Add an entrypoint that waits for the database,
-      runs `migrate`, then starts the server
-- [ ] A seed command for demo data: the e2e tests need at least one vessel and
-      two ports (see ADM-04, ADM-05b in `docs/e2e-scenarios.md`), plus one user
-      per role
-- [ ] Decide how the Firebase key file reaches the container (a mounted secret,
-      not baked into the image). The settings take its path from
-      `FIREBASE_ADMIN_KEY`
+- [x] `entrypoint.py` waits for MySQL, runs `migrate`, then starts whatever
+      command the image or compose file passed. Dev compose still passes
+      `runserver`. The image command is gunicorn.
+- [ ] Demo data for every e2e role. `load_ports` and
+      `seed_vessels_and_voyages` are idempotent: 10 ports, vessels `Vessel 1`
+      to `Vessel 10`, and voyages `VOY-1000` to `VOY-1007`. Still missing a
+      repeatable way to create one shipper, one customs user, and one
+      employee. `create_admin` is interactive and only creates the admin.
+- [x] The Firebase key is mounted, not copied into the image.
+      `docker-compose.prod.yml` mounts `smartport-v2.json` at the path in
+      `FIREBASE_ADMIN_KEY`. Dev compose bind-mounts the whole project, which
+      includes that file.
 
 ## 4. Prove it works (on a machine with Docker)
 
