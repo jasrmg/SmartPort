@@ -49,6 +49,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'accounts.env_banner.EnvironmentBannerMiddleware',
     'accounts.middleware.FirebaseAuthMiddleware',
 
     'django.middleware.security.SecurityMiddleware',
