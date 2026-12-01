@@ -1,19 +1,20 @@
 # SmartPort DevOps to-do
 
-Written 2026-11-16 from a read-only review of this branch (`feat/containerize`).
-Nothing in this list has been run yet. No Docker was available on the machine
-that did the review, so "it builds" and "the tests pass" are NOT confirmed.
+Written 2026-11-16. The plan below was revised 2026-12-01.
 
-Goal: use SmartPort as a DevOps proof project. A clean public repo, a container
-image built by CI, a deployment made by the pipeline, Grafana dashboards, and a
-1 to 2 minute demo video.
+Goal: SmartPort is one consumer of a reusable GitHub Actions template.
+Someone can clone the public app repo and run it locally with Docker.
+The pipeline has three stages, build, test, and deploy. Each stage is a
+switch. A consumer can build an image and skip test, or build and test
+and skip deploy.
 
 ## What exists on this branch
 
-- `Dockerfile`: `python:3.12-slim`, installs `requirements.txt`, copies the
-  project, runs `python manage.py runserver 0.0.0.0:8000`
-- `docker-compose.yml`: `db` (MySQL 8.0, healthcheck, named volume) and `web`
-  (built from the Dockerfile, `.env` file, source bind-mounted at `/app`)
+- `Dockerfile`: `python:3.12-slim`, gunicorn, WhiteNoise, non-root user.
+  `entrypoint.py` waits for MySQL, migrates, then starts the server.
+  Dev compose still overrides the command with `runserver`.
+- `docker-compose.yml`: local run. `docker-compose.prod.yml`: the image,
+  no source bind mount.
 - `.dockerignore`
 - Database settings and `ALLOWED_HOSTS` read from environment variables
 - The two service-account JSON files are removed from the tree
@@ -66,36 +67,49 @@ image built by CI, a deployment made by the pipeline, Grafana dashboards, and a
       repeatable way to create one shipper, one customs user, and one
       employee. `create_admin` is interactive and only creates the admin.
       The product flow those accounts have to walk is in
-      `docs/capstone-flow.md`. Seed and Playwright edge cases should follow
-      that file, not be invented ahead of it.
+      `docs/capstone-flow.md`. The pipeline test does not need those users.
+      It stays the small public Playwright file.
 - [x] The Firebase key is mounted, not copied into the image.
       `docker-compose.prod.yml` mounts `smartport-v2.json` at the path in
       `FIREBASE_ADMIN_KEY`. Dev compose bind-mounts the whole project, which
       includes that file.
 
-## 4. Prove it works (on a machine with Docker)
+## 4. Public local run
 
-- [ ] `docker compose up --build` starts both services
-- [ ] The app answers on http://127.0.0.1:8000
-- [ ] `npm ci` then `npm run test:e2e` with the `E2E_*` variables set
-- [ ] Write down which tests fail and why. Fix or mark them
-- [ ] Update this file with the results
+- [ ] A run guide, `docs/run-with-docker.md`. Clone, copy `.env.example`,
+      `docker compose up --build`, open http://127.0.0.1:8000/health/.
+      Login still needs that person's own Firebase project. The guide must
+      say which files they create and must not include real secrets.
+- [ ] This git history is not the public repo. The old Gothong key is in
+      `4701342` and `cdbe5f6`. The public copy is a new repository.
 
-## 5. CI (GitHub Actions, no workflow exists yet)
+## 5. Pipeline template, then this repo consumes it
 
-- [ ] Workflow: install, Django checks and tests, build the image
-- [ ] Run the Playwright tests against the compose stack in CI
-- [ ] Push the image to GHCR on `main`
-- [ ] Never print or commit secrets. Use repository secrets
+The design is `docs/pipeline-template.md`. The template is its own
+repository. SmartPort's workflows only call it. Registry is GHCR.
 
-## 6. Deploy, observe, show
+- [ ] Template workflows: `pipeline-validation.yml` (pull request: build,
+      test, deploy dev), `pipeline-ci.yml` (main: build, test, deploy qat),
+      `pipeline-cd.yml` (manual: deploy a digest to uat or prod, no build).
+      `run_test` and `run_deploy` default to on. A consumer can turn either
+      off.
+- [ ] SmartPort callers. `image_name` is `smartport`. Test command is
+      `npm run test:e2e -- tests/public.spec.js`. `run_deploy` stays false
+      until a dev and a QAT host exist.
+- [ ] Tags are calculated from conventional commits since the latest
+      `vX.Y.Z` git tag. `fix` bumps the patch, `feat` bumps the minor, and a
+      breaking change bumps the major. Image tags look like
+      `v0.1.1-pr123-<short-sha>` and `v0.1.1-build123-<short-sha>`.
+      CD deploys the image digest, not a moving tag.
+- [ ] Never print or commit secrets. Workflow secrets stay in GitHub
+      Environments.
 
-- [ ] Deploy with the pipeline, not by hand. Railway was the plan. Check current
-      pricing first and do not start the trial until the pipeline works
-- [ ] Grafana dashboard for the running app
-- [ ] An uptime check with an alert
-- [ ] 1 to 2 minute demo video: app, pipeline run, dashboard
-- [ ] Only then update the portfolio card, About, chatbot, and resume
+## 6. Optional after the switches work
+
+- [ ] Turn deploy on for one host. Do not start a paid trial until the
+      build and test switches have run.
+- [ ] A short demo of the local Docker run and a pipeline run with the
+      switches visible. Portfolio updates come after that.
 
 ## Notes
 
