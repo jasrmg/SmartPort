@@ -1,5 +1,5 @@
-# Development stack. The source tree is bind-mounted and Django uses runserver.
-# Production: docker compose -f docker-compose.prod.yml up --build
+# Development stack. Reads .env. The source tree is bind-mounted and Django uses runserver.
+# Production-shaped run: docker compose -f docker-compose.prod.yml up --build
 
 services:
   db:
@@ -23,6 +23,8 @@ services:
       - "8000:8000"
     env_file:
       - .env
+    environment:
+      ENVIRONMENT: dev
     depends_on:
       db:
         condition: service_healthy
