@@ -1,0 +1,17 @@
+.git
+venv
+.venv
+node_modules
+test-results
+playwright-report
+blob-report
+__pycache__
+*.py[cod]
+.env
+firebase_service_account.json
+firebase_config.js
+gothongb-service-account.json
+smartport_service_account.json
+smartport-v2.json
+media
+staticfiles

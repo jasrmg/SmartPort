@@ -3,13 +3,13 @@ import os
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 
-from django.http import JsonResponse, HttpResponseForbidden, HttpResponse
+from django.http import JsonResponse
 from django.core.exceptions import ObjectDoesNotExist
 
-from . models import Vessel, Voyage, Port, VoyageReport, ActivityLog, IncidentImage, IncidentReport, IncidentResolution, MasterManifest, SubManifest, Document, Notification, Cargo, CargoDelivery, CustomClearance, UserProfile
+from . models import Vessel, Voyage, IncidentReport, SubManifest, Document, Cargo, CustomClearance, UserProfile
 
-from django.utils.timezone import make_aware, is_naive, now
-from django.db.models import F, Q
+from django.utils.timezone import now
+from django.db.models import Q
 from django.db import transaction
 import logging
 from django.core.paginator import Paginator
@@ -780,7 +780,7 @@ def edit_submit_shipment(request, submanifest_id):
 
 
 # reused admin logic for the incident feed view:
-from django.db.models import F, Q
+from django.db.models import Q
 from django.db.models import Case, When, IntegerField
 from django.core.paginator import Paginator, EmptyPage
 
@@ -1398,7 +1398,7 @@ def submit_shipment(request):
 # ========== HELPER FUNCTION FOR THE SUBMIT SHIPMENT: ==========
 import logging
 from django.core.exceptions import ValidationError
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 
 

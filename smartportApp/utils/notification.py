@@ -1,4 +1,4 @@
-from django.utils.timezone import now, timedelta
+from django.utils.timezone import timedelta
 from django.utils import timezone
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required

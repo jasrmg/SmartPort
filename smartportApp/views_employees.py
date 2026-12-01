@@ -2,11 +2,10 @@ from django.shortcuts import render
 from . models import IncidentReport
 from smartportApp.utils.utils import with_approval_priority, serialize_incident, enforce_access
 
-from django.db.models import F, Q
 from django.db.models import Case, When, IntegerField
 from django.core.paginator import Paginator, EmptyPage
 
-from django.http import JsonResponse, HttpResponseForbidden
+from django.http import JsonResponse
 
 def incident_feed_view(request):
   auth_check = enforce_access(request, 'employee')

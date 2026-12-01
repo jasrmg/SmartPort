@@ -10,8 +10,6 @@ from accounts.models import UserProfile
 from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.conf import settings
-from firebase_admin import auth, firestore
-import traceback
 
 
 
@@ -499,7 +497,7 @@ def perform_password_reset(request):
     return JsonResponse({"error": str(e)}, status=500)
 
 
-from firebase_admin import auth, credentials, initialize_app, _apps
+from firebase_admin import auth
 # CHANGE PASSWORD:
 @csrf_exempt
 def notify_change_password(request):
@@ -747,7 +745,6 @@ def firebase_logout_view(request):
 
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
-from urllib.parse import urljoin
 
 # EDIT PROFILE:
 @csrf_exempt

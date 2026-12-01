@@ -3,7 +3,6 @@ from ..models import Notification, ActivityLog
 
 from django.db.models import Case, When, IntegerField
 
-from django.http import JsonResponse, HttpResponseForbidden
 from django.shortcuts import render
 
 def enforce_access(request, required_role):

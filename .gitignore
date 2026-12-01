@@ -12,6 +12,10 @@ venv/
 # FIREBASE
 firebase_service_account.json
 firebase_config.js
+gothongb-service-account.json
+smartport_service_account.json
+smartport-v2.json
+
 # DJANGO
 /media/
 /staticfiles/
@@ -21,6 +25,7 @@ firebase_config.js
 
 db.sqlite3
 
-package-lock.json
-package.json
 node_modules/
+/test-results/
+/playwright-report/
+/blob-report/

@@ -28,7 +28,7 @@ FIREBASE_ADMIN_KEY = BASE_DIR / os.getenv("FIREBASE_ADMIN_KEY", "firebase_servic
 
 LOGIN_URL = "/" # KAY ANG URL.PY SA AUTH MAO NAY PATH
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 # print("✅ Loaded SECRET_KEY:", SECRET_KEY)
 # print("✅ Loaded DEBUG:", DEBUG)
@@ -52,6 +52,7 @@ MIDDLEWARE = [
     'accounts.middleware.FirebaseAuthMiddleware',
 
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     
     'django.middleware.common.CommonMiddleware',
@@ -87,11 +88,11 @@ WSGI_APPLICATION = 'smartport_project.wsgi.application'
 DATABASES = {
     'default': {
       'ENGINE': 'django.db.backends.mysql',
-      'NAME': 'smartport_db',
-      'USER': 'root',
-      'PASSWORD': 'root123',
-      'HOST': 'localhost',
-      'PORT': '3306',
+      'NAME': os.getenv('DB_NAME', 'smartport_db'),
+      'USER': os.getenv('DB_USER', 'root'),
+      'PASSWORD': os.getenv('DB_PASSWORD'),
+      'HOST': os.getenv('DB_HOST', 'localhost'),
+      'PORT': os.getenv('DB_PORT', '3306'),
       'OPTIONS': {
         'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
       }
@@ -144,6 +145,17 @@ STATIC_URL = '/static/'
 #   BASE_DIR / "static",
 # ]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        # Compressed, not hashed. The browser Firebase config is mounted at
+        # runtime, so a hashed filename baked at build time would not match it.
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
