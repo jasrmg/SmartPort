@@ -15,6 +15,7 @@ firebase_config.js
 gothongb-service-account.json
 smartport_service_account.json
 smartport-v2.json
+smartport-prod.json
 
 # DJANGO
 /media/
@@ -22,6 +23,7 @@ smartport-v2.json
 /static/
 /local_settings.py
 .env
+.env.prod
 
 db.sqlite3
 

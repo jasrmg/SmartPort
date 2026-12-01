@@ -1,0 +1,31 @@
+# Starts MySQL and the image Sirius already built. No .env file and no Firebase key.
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: smartport_db
+      MYSQL_ROOT_PASSWORD: pipeline
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -ppipeline"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    image: ${IMAGE}
+    ports:
+      - "8000:8000"
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-dev}
+      SECRET_KEY: pipeline-test-secret
+      DEBUG: "False"
+      SKIP_FIREBASE_INIT: "1"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      DB_HOST: db
+      DB_NAME: smartport_db
+      DB_USER: root
+      DB_PASSWORD: pipeline
+      EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+    depends_on:
+      db:
+        condition: service_healthy

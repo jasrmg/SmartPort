@@ -1,20 +1,16 @@
-# Production stack. The image runs gunicorn as a non-root user.
-# The source tree is not mounted. Only the Firebase key and the browser
-# config are mounted, because those files are not baked into the image.
-#
-# Stop the dev stack first. Both files publish port 8000 and share the
-# mysql_data volume.
+# Production-shaped stack. Same image as dev, gunicorn, no source mount.
+# Copy .env.prod.example to .env.prod. This file does not read .env.
+# Stop the dev stack first. Both publish port 8000. The database volume is separate.
 #   docker compose down
 #   docker compose -f docker-compose.prod.yml up --build
 
 services:
   db:
     image: mysql:8.0
-    environment:
-      MYSQL_DATABASE: ${DB_NAME:-smartport_db}
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    env_file:
+      - .env.prod
     volumes:
-      - mysql_data:/var/lib/mysql
+      - mysql_data_prod:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
@@ -26,16 +22,17 @@ services:
     ports:
       - "8000:8000"
     env_file:
-      - .env
+      - .env.prod
     environment:
+      ENVIRONMENT: prod
       DEBUG: "False"
       DB_HOST: db
     depends_on:
       db:
         condition: service_healthy
     volumes:
-      - ./smartport-v2.json:/app/smartport-v2.json:ro
+      - ./smartport-prod.json:/app/smartport-prod.json:ro
       - ./smartportApp/static/global/firebase_config.js:/app/staticfiles/global/firebase_config.js:ro
 
 volumes:
-  mysql_data:
+  mysql_data_prod:
