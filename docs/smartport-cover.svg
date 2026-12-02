@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" role="img" aria-labelledby="cover-title cover-desc">
+  <title id="cover-title">SmartPort</title>
+  <desc id="cover-desc">Voyage states, the incident cycle, and the cargo handoff from opening a voyage to delivery.</desc>
+  <rect width="1280" height="760" fill="#101114"/>
+
+  <text x="56" y="78" fill="#f4f1ea" font-family="Georgia, 'Palatino Linotype', Palatino, serif" font-size="64">SmartPort</text>
+  <text x="58" y="108" fill="#9a9ba3" font-family="Segoe UI, system-ui, sans-serif" font-size="16">An interisland shipping desk.</text>
+
+  <text x="56" y="176" fill="#8d8f98" font-family="Consolas, ui-monospace, monospace" font-size="12" letter-spacing="2.2">VOYAGE STATES</text>
+  <rect x="56" y="196" width="200" height="68" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="156" y="224" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="16" font-weight="600">Assigned</text>
+  <text x="156" y="246" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">filing open</text>
+  <line x1="256" y1="230" x2="304" y2="230" stroke="#d7d8de" stroke-opacity="0.75"/>
+  <polygon points="304,226 312,230 304,234" fill="#d7d8de"/>
+  <rect x="320" y="196" width="200" height="68" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="420" y="224" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="16" font-weight="600">In transit</text>
+  <text x="420" y="246" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">filing closed</text>
+  <line x1="520" y1="230" x2="568" y2="230" stroke="#d7d8de" stroke-opacity="0.75"/>
+  <polygon points="568,226 576,230 568,234" fill="#d7d8de"/>
+  <rect x="584" y="196" width="240" height="68" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="704" y="224" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="16" font-weight="600">Arrived</text>
+  <text x="704" y="246" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">delivery can open</text>
+
+  <text x="56" y="332" fill="#8d8f98" font-family="Consolas, ui-monospace, monospace" font-size="12" letter-spacing="2.2">INCIDENT CYCLE</text>
+  <rect x="56" y="352" width="280" height="72" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="196" y="380" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="16" font-weight="600">Report</text>
+  <text x="196" y="402" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">admin, shipper, employee</text>
+  <line x1="336" y1="388" x2="384" y2="388" stroke="#d7d8de" stroke-opacity="0.75"/>
+  <polygon points="384,384 392,388 384,392" fill="#d7d8de"/>
+  <rect x="400" y="352" width="180" height="72" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="490" y="380" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="16" font-weight="600">Approve</text>
+  <text x="490" y="402" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">admin</text>
+  <line x1="580" y1="388" x2="628" y2="388" stroke="#d7d8de" stroke-opacity="0.75"/>
+  <polygon points="628,384 636,388 628,392" fill="#d7d8de"/>
+  <rect x="644" y="352" width="250" height="72" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="769" y="380" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="16" font-weight="600">Resolve</text>
+  <text x="769" y="402" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">approved reports only</text>
+  <path d="M490 424 V452 H196 V424" fill="none" stroke="#9a9ba3" stroke-dasharray="4 4"/>
+  <polygon points="192,432 196,424 200,432" fill="#9a9ba3"/>
+  <rect x="250" y="444" width="150" height="18" fill="#101114"/>
+  <text x="325" y="457" text-anchor="middle" fill="#8d8f98" font-family="Consolas, ui-monospace, monospace" font-size="12">back to author</text>
+
+  <text x="56" y="520" fill="#8d8f98" font-family="Consolas, ui-monospace, monospace" font-size="12" letter-spacing="2.2">CARGO HANDOFF</text>
+  <rect x="56" y="548" width="160" height="72" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="136" y="576" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="15" font-weight="600">Open voyage</text>
+  <text x="136" y="598" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">admin</text>
+  <line x1="216" y1="584" x2="248" y2="584" stroke="#d7d8de" stroke-opacity="0.75"/>
+  <polygon points="248,580 256,584 248,588" fill="#d7d8de"/>
+  <rect x="264" y="548" width="190" height="72" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="359" y="576" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="15" font-weight="600">File submanifest</text>
+  <text x="359" y="598" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">shipper, assigned</text>
+  <line x1="454" y1="584" x2="486" y2="584" stroke="#d7d8de" stroke-opacity="0.75"/>
+  <polygon points="486,580 494,584 486,588" fill="#d7d8de"/>
+  <rect x="502" y="548" width="150" height="72" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="577" y="576" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="15" font-weight="600">Approve</text>
+  <text x="577" y="598" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">admin</text>
+  <line x1="652" y1="584" x2="684" y2="584" stroke="#d7d8de" stroke-opacity="0.75"/>
+  <polygon points="684,580 692,584 684,588" fill="#d7d8de"/>
+  <rect x="700" y="548" width="190" height="72" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="795" y="576" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="15" font-weight="600">Master manifest</text>
+  <text x="795" y="598" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">cleared filings</text>
+  <line x1="890" y1="584" x2="922" y2="584" stroke="#d7d8de" stroke-opacity="0.75"/>
+  <polygon points="922,580 930,584 922,588" fill="#d7d8de"/>
+  <rect x="938" y="548" width="150" height="72" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="1013" y="576" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="15" font-weight="600">In transit</text>
+  <text x="1013" y="598" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">filing closed</text>
+  <line x1="1088" y1="584" x2="1120" y2="584" stroke="#d7d8de" stroke-opacity="0.75"/>
+  <polygon points="1120,580 1128,584 1120,588" fill="#d7d8de"/>
+  <rect x="1136" y="548" width="120" height="72" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="1196" y="576" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="15" font-weight="600">Arrived</text>
+  <text x="1196" y="598" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">voyage</text>
+
+  <path d="M577 620 V668 H190 V692" fill="none" stroke="#e08a5a"/>
+  <polygon points="186,684 190,692 194,684" fill="#e08a5a"/>
+  <rect x="96" y="692" width="188" height="52" rx="8" fill="#16181d" stroke="#e08a5a" stroke-width="1.5"/>
+  <text x="190" y="714" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="15" font-weight="600">Clear cargo</text>
+  <text x="190" y="732" text-anchor="middle" fill="#e08a5a" font-family="Consolas, ui-monospace, monospace" font-size="12">customs</text>
+  <line x1="284" y1="718" x2="332" y2="718" stroke="#d7d8de" stroke-opacity="0.75"/>
+  <polygon points="332,714 340,718 332,722" fill="#d7d8de"/>
+  <rect x="348" y="692" width="230" height="52" rx="8" fill="#16181d" stroke="#d7d8de" stroke-opacity="0.5"/>
+  <text x="463" y="714" text-anchor="middle" fill="#f4f1ea" font-family="Segoe UI, system-ui, sans-serif" font-size="15" font-weight="600">Mark delivered</text>
+  <text x="463" y="732" text-anchor="middle" fill="#9a9ba3" font-family="Consolas, ui-monospace, monospace" font-size="12">arrived and cleared</text>
+  <path d="M1196 620 V718 H578" fill="none" stroke="#d7d8de" stroke-opacity="0.75"/>
+  <polygon points="586,714 578,718 586,722" fill="#d7d8de"/>
+</svg>
