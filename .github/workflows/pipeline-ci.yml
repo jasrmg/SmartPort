@@ -1,0 +1,21 @@
+# builds the main image, tests it as qat, and tags the version when it changed
+
+name: CI
+run-name: build ${{ github.run_number }} • ${{ github.event.head_commit.message }}
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  ci:
+    uses: jasrmg/Sirius/.github/workflows/pipeline-ci.yml@b22db7631c8c21fcc65a3ff84310904513eacc90
+    with:
+      image_name: smartport
+      environment: qat
+      test_command: bash scripts/pipeline-test.sh
+      run_deploy: false

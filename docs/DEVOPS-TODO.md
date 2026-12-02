@@ -93,9 +93,12 @@ repository. SmartPort's workflows only call it. Registry is GHCR.
       `pipeline-cd.yml` (manual: deploy a digest to uat or prod, no build).
       `run_test` and `run_deploy` default to on. A consumer can turn either
       off.
-- [ ] SmartPort callers. `image_name` is `smartport`. Test command is
-      `npm run test:e2e -- tests/public.spec.js`. `run_deploy` stays false
-      until a dev and a QAT host exist.
+- [x] SmartPort callers, pinned to Sirius `b22db76`. `image_name` is
+      `smartport`. The test command is `bash scripts/pipeline-test.sh`, which
+      starts the built image and runs `tests/public.spec.js`. A pull request
+      tests as `dev`. A main build tests as `qat`. `run_deploy` stays false
+      until a dev and a QAT host exist. The manual deploy workflow is wired
+      and should stay unrun.
 - [ ] Tags are calculated from conventional commits since the latest
       `vX.Y.Z` git tag. `fix` bumps the patch, `feat` bumps the minor, and a
       breaking change bumps the major. Image tags look like
