@@ -1,0 +1,21 @@
+# builds the pull request image and tests it as dev
+
+name: Validation
+run-name: PR ${{ github.event.pull_request.number }} • ${{ github.event.pull_request.title }}
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  validate:
+    uses: jasrmg/Sirius/.github/workflows/pipeline-validation.yml@b22db7631c8c21fcc65a3ff84310904513eacc90
+    with:
+      image_name: smartport
+      environment: dev
+      test_command: bash scripts/pipeline-test.sh
+      run_deploy: false

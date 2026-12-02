@@ -1,0 +1,32 @@
+# deploys a main-build digest to uat or prod
+
+name: CD
+run-name: deploy ${{ inputs.environment }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [uat, prod]
+      image_digest:
+        description: sha256 and 64 hex characters
+        required: true
+      deploy_command:
+        description: Command that deploys IMAGE
+        required: true
+        default: ./deploy.sh
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  deploy:
+    uses: jasrmg/Sirius/.github/workflows/pipeline-cd.yml@b22db7631c8c21fcc65a3ff84310904513eacc90
+    with:
+      image_name: smartport
+      environment: ${{ inputs.environment }}
+      image_digest: ${{ inputs.image_digest }}
+      deploy_command: ${{ inputs.deploy_command }}
+    secrets: inherit
