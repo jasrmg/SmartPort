@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartPort · Diagram Design cover</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0b0d;
+      color: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .frame { max-width: 1440px; width: 100%; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    /* The SVG holds its readable width (min-width == the viewBox width); this wrapper scrolls instead of the page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1440px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1 class="sr-only">SmartPort</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1440 1176" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="smartport-cover-title smartport-cover-desc">
+        <title id="smartport-cover-title">SmartPort: voyage states, incident cycle, cargo handoff</title>
+        <desc id="smartport-cover-desc">Three isometric wireframe planes showing the SmartPort voyage states, the incident approval cycle, and the cargo handoff from voyage to delivery.</desc>
+        <defs>
+          <marker id="smartport-cover-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b8bac2"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#0b0b0d"/>
+        <line x1="680" y1="220" x2="680" y2="588" stroke="rgba(245,245,245,0.18)" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <line x1="1384" y1="220" x2="1384" y2="588" stroke="rgba(245,245,245,0.18)" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <line x1="680" y1="588" x2="680" y2="956" stroke="rgba(245,245,245,0.18)" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <line x1="1384" y1="588" x2="1384" y2="956" stroke="rgba(245,245,245,0.18)" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <text x="76" y="520" fill="#f5f5f5" font-size="136" font-family="'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif" letter-spacing="-0.02em">SmartPort</text>
+        <text x="84" y="564" fill="#8d909b" font-size="14" font-family="'Geist', system-ui, sans-serif">An interisland shipping desk.</text>
+        <polygon points="1032,44 1384,220 1032,396 680,220" fill="none" stroke="rgba(245,245,245,0.30)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="664" y="223" fill="#8d909b" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.18em">VOYAGE STATES</text>
+        <path d="M 872 220 L 1016 220" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" marker-end="url(#smartport-cover-arrow)"/>
+        <path d="M 1048 220 L 1192 220" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" marker-end="url(#smartport-cover-arrow)"/>
+        <polygon points="856,212 872,220 856,228 840,220" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="856" y="248" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Assigned</text>
+        <text x="856" y="261" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">filing open</text>
+        <polygon points="1032,212 1048,220 1032,228 1016,220" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="1032" y="248" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">In transit</text>
+        <text x="1032" y="261" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">filing closed</text>
+        <polygon points="1208,212 1224,220 1208,228 1192,220" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="1208" y="248" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Arrived</text>
+        <text x="1208" y="261" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">delivery can open</text>
+        <polygon points="1032,412 1384,588 1032,764 680,588" fill="none" stroke="rgba(245,245,245,0.30)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="664" y="591" fill="#8d909b" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.18em">INCIDENT CYCLE</text>
+        <path d="M 872 568 L 1016 568" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" marker-end="url(#smartport-cover-arrow)"/>
+        <path d="M 1048 568 L 1192 568" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" marker-end="url(#smartport-cover-arrow)"/>
+        <path d="M 1032 576 L 1032 612 A 8 8 0 0 1 1024 620 L 864 620 A 8 8 0 0 1 856 612 L 856 576" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" stroke-dasharray="4,3" marker-end="url(#smartport-cover-arrow)"/>
+        <rect x="896" y="630" width="96" height="12" rx="2" fill="#0b0b0d"/>
+        <text x="944" y="639" fill="#8d909b" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">BACK TO AUTHOR</text>
+        <polygon points="856,560 872,568 856,576 840,568" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="856" y="537" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Report</text>
+        <text x="856" y="550" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">admin, shipper, employee</text>
+        <polygon points="1032,560 1048,568 1032,576 1016,568" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="1032" y="537" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Approve</text>
+        <text x="1032" y="550" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">admin</text>
+        <polygon points="1208,560 1224,568 1208,576 1192,568" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="1208" y="537" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Resolve</text>
+        <text x="1208" y="550" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">approved reports only</text>
+        <polygon points="1032,780 1384,956 1032,1132 680,956" fill="none" stroke="rgba(245,245,245,0.30)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="664" y="959" fill="#8d909b" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.18em">CARGO HANDOFF</text>
+        <path d="M 808 956 L 872 956" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" marker-end="url(#smartport-cover-arrow)"/>
+        <path d="M 904 956 L 968 956" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" marker-end="url(#smartport-cover-arrow)"/>
+        <path d="M 1000 956 L 1064 956" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" marker-end="url(#smartport-cover-arrow)"/>
+        <path d="M 1096 956 L 1160 956" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" marker-end="url(#smartport-cover-arrow)"/>
+        <path d="M 1192 956 L 1232 956" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" marker-end="url(#smartport-cover-arrow)"/>
+        <path d="M 984 948 L 984 908 A 8 8 0 0 1 992 900 L 1024 900" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" marker-end="url(#smartport-cover-arrow)"/>
+        <path d="M 1056 900 L 1144 900" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" marker-end="url(#smartport-cover-arrow)"/>
+        <path d="M 1248 948 L 1248 908 A 8 8 0 0 0 1240 900 L 1176 900" fill="none" stroke="rgba(245,245,245,0.55)" stroke-width="0.8" marker-end="url(#smartport-cover-arrow)"/>
+        <polygon points="792,948 808,956 792,964 776,956" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="792" y="984" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Open voyage</text>
+        <text x="792" y="997" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">admin</text>
+        <polygon points="888,948 904,956 888,964 872,956" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="888" y="984" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">File submanifest</text>
+        <text x="888" y="997" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">shipper · assigned</text>
+        <polygon points="984,948 1000,956 984,964 968,956" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="984" y="984" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Approve</text>
+        <text x="984" y="997" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">admin</text>
+        <polygon points="1080,948 1096,956 1080,964 1064,956" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="1080" y="984" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Master manifest</text>
+        <text x="1080" y="997" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">cleared filings</text>
+        <polygon points="1176,948 1192,956 1176,964 1160,956" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="1176" y="984" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">In transit</text>
+        <text x="1176" y="997" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">filing closed</text>
+        <polygon points="1248,948 1264,956 1248,964 1232,956" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="1248" y="984" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Arrived</text>
+        <text x="1248" y="997" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">voyage</text>
+        <polygon points="1040,892 1056,900 1040,908 1024,900" fill="none" stroke="#f08a59" stroke-width="1.2" stroke-linejoin="round"/>
+        <text x="1040" y="869" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Clear cargo</text>
+        <text x="1040" y="882" fill="#f08a59" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">customs</text>
+        <polygon points="1160,892 1176,900 1160,908 1144,900" fill="none" stroke="rgba(245,245,245,0.70)" stroke-width="0.8" stroke-linejoin="round"/>
+        <text x="1160" y="920" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Mark delivered</text>
+        <text x="1160" y="933" fill="#b8bac2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">shipper · arrived, cleared</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
