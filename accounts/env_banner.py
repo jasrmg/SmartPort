@@ -32,5 +32,8 @@ class EnvironmentBannerMiddleware:
       f"background:{color};color:#fff;text-align:center;font:700 12px/26px sans-serif;"
       f'letter-spacing:.14em">{self.label}</div></div>'
     ).encode("ascii")
-    response.content = content[: match.end()] + banner + content[match.end() :]
+    updated = content[: match.end()] + banner + content[match.end() :]
+    response.content = updated
+    # django 5.2 keeps the old content-length, so the browser drops the end of the page
+    response["Content-Length"] = str(len(updated))
     return response

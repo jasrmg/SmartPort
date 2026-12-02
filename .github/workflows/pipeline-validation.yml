@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   validate:
+    name: Validate
     uses: jasrmg/Sirius/.github/workflows/pipeline-validation.yml@b22db7631c8c21fcc65a3ff84310904513eacc90
     with:
       image_name: smartport
