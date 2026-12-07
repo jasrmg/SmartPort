@@ -1,0 +1,21 @@
+# deletes old smartport images and keeps the 10 newest
+
+name: Prune images
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 0"
+
+permissions:
+  packages: write
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
+        with:
+          package-name: smartport
+          package-type: container
+          min-versions-to-keep: 10
